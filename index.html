@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whale Sonar</title>
-<script>if (/[?&]view=trade(&|$)/.test(location.search)) document.documentElement.classList.add("tradeview");</script>
 <script>try{var t=JSON.parse(localStorage.getItem("ws:theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
-<meta name="description" content="Live whale trades in Solana meme coins and U.S. stocks, stock signals, ranked market news, and a free daily newsletter.">
+<meta name="description" content="Stock catalysts for stock and options traders: earnings, buybacks, splits and other market-moving news, breakout watch, block trades, signals, and a free daily newsletter.">
 <meta name="theme-color" content="#081018">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -45,7 +44,6 @@ html,body{margin:0}
 body{background:var(--glow),var(--ground);background-repeat:no-repeat;color:var(--text);font:14px/1.5 var(--body);padding:0 16px 48px;min-height:100vh}
 a{color:inherit}
 .wrap{max-width:1320px;margin:0 auto}
-.tradeview .main{display:none}
 .sm{font-size:12px}
 .muted{color:var(--muted)}
 .faint{color:var(--faint)}
@@ -53,7 +51,6 @@ a{color:inherit}
 .pos{color:var(--buy)}
 .neg{color:var(--sell)}
 header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:20px 12px}
-.detail-head{border-bottom:1px solid var(--line);padding-bottom:16px}
 .brand{font:600 18px/1 var(--body);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand svg{width:22px;height:22px;flex:none}
 .brand small{font:500 12px var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-left:4px}
@@ -77,55 +74,32 @@ button,input,select{font:inherit;color:inherit}
 .badge{font:600 11px var(--mono);letter-spacing:0;padding:2px 7px;border-radius:4px;background:var(--sonar-dim);color:var(--sonar)}
 .badge:empty{display:none}
 .tabpanel{padding-top:20px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
-.side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .subtabs{display:flex;gap:4px;flex-wrap:wrap}
 .subtab{background:none;border:1px solid transparent;border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--muted);font-weight:600}
 .subtab:hover{color:var(--text)}
 .subtab[aria-selected="true"]{color:var(--text);background:var(--surface-2);border-color:var(--line)}
-.subhead{padding:14px 16px 4px;margin:0}
 
-/* sidebar */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.tiles.two{grid-template-columns:repeat(2,1fr)}
 .stk-tiles{margin-bottom:20px}
 .tile{background:var(--surface);padding:14px 16px;min-width:0}
-.tile .k,.fact .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .tile .v{font:600 22px/1.25 var(--mono);font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}
 .tile .s{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flow,.whales{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.flow-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin-top:10px}
-.bar .b{background:var(--buy);transition:width .6s}
-.bar .s{background:var(--sell);transition:width .6s}
 h2{font:600 15px/1.2 var(--body);margin:0;text-wrap:balance}
 h3{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
-.wl{list-style:none;margin:0;padding:0;display:grid}
-.wl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px;cursor:pointer}
-.wl li:last-child{border-bottom:0}
-.wl li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wl li.empty{display:block;border:0;cursor:default}
-.wl li:hover .addr{color:var(--sonar)}
-.wl .rank{font:600 11px var(--mono);color:var(--faint)}
-.addr{font-family:var(--mono);font-size:12px}
-.wl .net{font:600 12px var(--mono);font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);font-size:13px}
 
 /* panels and feeds */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0}
 .panel-head{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .panel-head .meta{font-size:12px;color:var(--muted);margin-left:auto}
-#sol-th-edit{margin-left:10px;font-size:12px}
 .chip{font:600 11px var(--mono);padding:2px 7px;border-radius:4px;background:var(--sonar-dim);color:var(--sonar)}
 .chip.stk{background:color-mix(in srgb,var(--stock) 15%,transparent);color:var(--stock)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
 .chipbtn{background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;font-size:12px;color:var(--muted);cursor:pointer}
 .chipbtn:hover{border-color:var(--sonar)}
 .chipbtn[aria-pressed="true"]{border-color:var(--sonar);color:var(--sonar);background:var(--sonar-dim)}
-.filterbar{padding:8px 16px;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.filterbar .btn{padding:2px 8px;margin-left:auto}
 .feed{list-style:none;margin:0;padding:0;max-height:min(78vh,900px);overflow-y:auto}
-.feed.hot{max-height:none;overflow:visible;border-bottom:1px solid var(--line)}
 .feed>li{border-bottom:1px solid var(--line)}
 .feed>li:last-child{border-bottom:0}
 .feed>li.empty{padding:18px 16px}
@@ -146,17 +120,6 @@ h3{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color
 .sell .kind,.down .kind{color:var(--sell);background:color-mix(in srgb,var(--sell) 14%,transparent)}
 .flat .kind{color:var(--stock);background:color-mix(in srgb,var(--stock) 14%,transparent)}
 .tag{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:0 5px;border-radius:3px;border:1px solid color-mix(in srgb,var(--stock) 50%,transparent);color:var(--stock)}
-.mbadge{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;align-self:center;box-shadow:0 0 0 1px var(--line)}
-.dhead h1 .mbadge{width:18px;height:18px;border-radius:5px;margin-right:10px;vertical-align:2px}
-.tag.seen{border-color:color-mix(in srgb,var(--sonar) 55%,transparent);color:var(--sonar)}
-.tag.twin{border-color:color-mix(in srgb,var(--sell) 60%,transparent);color:var(--sell)}
-.feed>li.seen .sym{color:var(--muted)}
-.addr.coin{color:var(--faint)}
-.seennote{font-size:13px;color:var(--muted);margin-top:8px;display:grid;gap:6px}
-.seennote .tag{margin-right:6px}
-.twinwarn{color:var(--text)}
-.twinwarn code{font:12px var(--mono)}
-.twinwarn .mbadge{margin:0 4px 0 2px;vertical-align:-1px}
 .line2{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
 .usd{font:600 15px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
 .ago{font-size:11px;color:var(--muted);text-align:right}
@@ -164,18 +127,6 @@ h3{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color
 .setup{padding:20px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
 .setup ol{margin:0;padding-left:20px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.calc select{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
-.calc .sgrid{padding:14px 16px}
-.calc-wrap{overflow-x:auto}
-.calc-t{width:100%;border-collapse:collapse;font-size:13px}
-.calc-t th,.calc-t td{padding:8px 16px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-.calc-t th{font-weight:600;color:var(--muted);font-size:12px}
-.calc-t th:first-child,.calc-t td:first-child{text-align:left}
-.calc-t td{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.calc-t td.bar-cell{width:30%;min-width:80px}
-.calc-bar{height:8px;border-radius:4px;background:var(--sell)}
-.calc-note{padding:0 16px 10px;margin:0;font-size:13px}
-@media (max-width:640px){ .calc-t th,.calc-t td{padding:8px 10px} .calc-t .bar-cell{display:none} }
 input[type=text],input[type=password],input[type=number]{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-width:0;flex:1}
 
 /* signals */
@@ -222,33 +173,6 @@ details.settings summary{padding:14px 16px;cursor:pointer;font-weight:600}
 .sgrid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
 .note{font-size:12px;color:var(--muted);margin-top:24px;max-width:75ch}
 
-/* trade tab */
-.detail{max-width:860px;margin:0 auto;padding-block:24px 48px;display:grid;gap:24px}
-.detail section{min-width:0}
-.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
-.dhead img{width:56px;height:56px;border-radius:50%;background:var(--surface-2);object-fit:cover}
-.eyebrow{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dhead h1{font:600 28px/1.1 var(--body);margin:4px 0 2px;overflow-wrap:anywhere}
-.big{font:600 34px/1 var(--mono);font-variant-numeric:tabular-nums}
-.dhead.buy .big{color:var(--buy)}
-.dhead.sell .big{color:var(--sell)}
-.actions{display:flex;gap:12px;flex-wrap:wrap}
-.cta{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface-2)}
-.cta.photon{background:var(--sonar);color:var(--ground);border-color:var(--sonar)}
-.cta.track{border-color:var(--sonar);color:var(--sonar)}
-.cta:hover{filter:brightness(1.08)}
-.links{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;margin:0}
-.links a{text-decoration:none;border-bottom:1px dotted var(--faint)}
-.links a:hover{color:var(--sonar)}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.fact{background:var(--surface);padding:12px 14px;min-width:0}
-.fact .v{font:500 15px var(--mono);font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
-.addrs{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.arow{background:var(--surface);display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
-.arow code{font:12px var(--mono);overflow-wrap:anywhere}
-.arow .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.arow .acts{display:flex;gap:10px;align-items:center;font-size:12px}
-.copy{font-size:12px;padding:3px 9px}
 
 /* ask */
 .askwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
@@ -342,7 +266,6 @@ details.more form{margin-top:12px}
 }
 
 @media (max-width:980px){
-  .split{grid-template-columns:1fr}
   .feed{max-height:none}
   .sig-top{grid-template-columns:1fr}
 }
@@ -351,9 +274,6 @@ details.more form{margin-top:12px}
 }
 @media (max-width:560px){
   .mtab{font-size:15px;padding:12px 10px 10px}
-  .dhead{grid-template-columns:auto minmax(0,1fr)}
-  .dhead .big{grid-column:1/-1}
-  .arow{grid-template-columns:1fr}
   details.sig summary{grid-template-columns:52px minmax(0,1fr) auto}
   details.sig summary .pxv{display:none}
 }
@@ -365,10 +285,9 @@ details.more form{margin-top:12px}
 <header>
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4v16M12 7v13M19 3v17" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="9" width="4" height="6" rx="1" fill="var(--sell)"/><rect x="10" y="11" width="4" height="5" rx="1" fill="var(--buy)"/><rect x="17" y="6" width="4" height="8" rx="1" fill="var(--sonar)"/></svg>
-    Whale Sonar <small>stocks · solana memes</small>
+    Whale Sonar <small>stock catalysts</small>
   </div>
   <div class="status">
-    <span id="st-sol"><span class="dot"></span>Solana: starting</span>
     <span id="st-stk"><span class="dot"></span>Stocks: no key</span>
     <span id="st-mkt" class="muted"></span>
   </div>
@@ -379,69 +298,30 @@ details.more form{margin-top:12px}
 </header>
 
 <nav class="maintabs" id="maintabs" role="tablist" aria-label="Sections">
-  <button class="mtab" role="tab" type="button" id="mt-memes" data-tab="memes" aria-controls="p-memes" aria-selected="true">Meme coins <span class="badge" id="b-memes"></span></button>
+  <button class="mtab" role="tab" type="button" id="mt-cat" data-tab="cat" aria-controls="p-cat" aria-selected="true">Catalysts <span class="badge" id="b-cat"></span></button>
   <button class="mtab" role="tab" type="button" id="mt-stocks" data-tab="stocks" aria-controls="p-stocks" aria-selected="false">Stock whales <span class="badge" id="b-stocks"></span></button>
   <button class="mtab" role="tab" type="button" id="mt-signals" data-tab="signals" aria-controls="p-signals" aria-selected="false">Stock signals <span class="badge" id="b-signals"></span></button>
   <button class="mtab" role="tab" type="button" id="mt-news" data-tab="news" aria-controls="p-news" aria-selected="false">News</button>
   <button class="mtab" role="tab" type="button" id="mt-ask" data-tab="ask" aria-controls="p-ask" aria-selected="false" hidden>Ask <span class="badge">AI</span></button>
 </nav>
 
-<section class="tabpanel" id="p-memes" role="tabpanel" aria-labelledby="mt-memes">
-  <div class="split">
-    <div class="panel">
-      <div class="panel-head">
-        <div class="subtabs" id="sol-views" role="tablist" aria-label="Meme coin views">
-          <button class="subtab" type="button" role="tab" data-view="buys">New buys</button>
-          <button class="subtab" type="button" role="tab" data-view="big">Biggest volume</button>
-          <button class="subtab" type="button" role="tab" data-view="all">All swaps</button>
-          <button class="subtab" type="button" role="tab" data-view="calc">Break-even</button>
-        </div>
-        <span class="meta" id="sol-meta"></span><a class="sm" href="#settings" id="sol-th-edit">change size</a>
+<section class="tabpanel" id="p-cat" role="tabpanel" aria-labelledby="mt-cat">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="subtabs" id="cat-views" role="tablist" aria-label="Catalyst views">
+        <button class="subtab" type="button" role="tab" data-view="breakout">Breakout watch</button>
+        <button class="subtab" type="button" role="tab" data-view="news">Catalyst news</button>
+        <button class="subtab" type="button" role="tab" data-view="earnings">Earnings calendar</button>
       </div>
-      <div class="chips" id="mc-chips" role="group" aria-label="Filter by market cap">
-        <button class="chipbtn" type="button" data-band="all">All caps</button>
-        <button class="chipbtn" type="button" data-band="micro">Under $1M</button>
-        <button class="chipbtn" type="button" data-band="small">$1M–$10M</button>
-        <button class="chipbtn" type="button" data-band="mid">$10M–$100M</button>
-        <button class="chipbtn" type="button" data-band="large">$100M+</button>
-      </div>
-      <div class="filterbar" id="sol-filter" hidden>Showing wallet <span class="addr" id="sol-filter-addr"></span><a id="sol-filter-track" href="https://birdeye.so" target="_blank" rel="noopener">Track this wallet ↗</a><button class="btn" id="sol-clear" type="button">✕ Exit wallet view</button></div>
-      <div id="hot-wrap" hidden>
-        <h3 class="subhead">Most volume right now · last 5 minutes</h3>
-        <ul class="feed hot" id="hot-feed"></ul>
-        <h3 class="subhead">Largest whale swaps · last 6 hours</h3>
-      </div>
-      <ul class="feed" id="sol-feed"><li class="empty">Finding high-volume meme pools…</li></ul>
-      <div class="calc" id="calc" hidden>
-        <div class="sgrid">
-          <label for="c-cap">Capital (USD)<input type="number" id="c-cap" min="1" step="any"></label>
-          <label for="c-size">Trade size (USD)<input type="number" id="c-size" min="1" step="any"></label>
-          <label for="c-plan">Data plan<select id="c-plan"><option value="0">Free (CoinGecko Demo)</option><option value="35">CoinGecko Basic · $35/mo</option><option value="39">Bitquery Personal · $39/mo</option><option value="79">Bitquery Pro · $79/mo</option></select></label>
-          <label for="c-photon">Photon fee (% each way)<input type="number" id="c-photon" min="0" step="any"></label>
-          <label for="c-pool">Pool fee (% each way)<input type="number" id="c-pool" min="0" step="any"></label>
-          <label for="c-slip">Slippage (% each way)<input type="number" id="c-slip" min="0" step="any"></label>
-          <label for="c-tips">Priority fees and tips (USD per round trip)<input type="number" id="c-tips" min="0" step="any"></label>
-        </div>
-        <div id="calc-out"></div>
-        <p class="fine">Break-even only: what a month of trades has to earn to cover the data plan and each buy-and-sell's fees, slippage and tips. The gain per trade is an average over all trades, losers included, so winners have to beat it. Check Photon's trade history for your real slippage. Cost math only, not financial advice.</p>
-      </div>
+      <span class="meta" id="cat-meta"></span>
     </div>
-    <aside class="side">
-      <div class="tiles two">
-        <div class="tile"><div class="k">Whale buys · 1h</div><div class="v pos" id="t-buys">0</div><div class="s" id="t-buys-s">$0 bought</div></div>
-        <div class="tile"><div class="k">Whale sells · 1h</div><div class="v neg" id="t-sells">0</div><div class="s" id="t-sells-s">$0 sold</div></div>
-        <div class="tile"><div class="k">Largest · 6h</div><div class="v" id="t-big">—</div><div class="s" id="t-big-s">no swaps yet</div></div>
-        <div class="tile"><div class="k">Pools tracked</div><div class="v" id="t-pools">0</div><div class="s" id="t-pools-s">finding pools…</div></div>
-      </div>
-      <div class="flow">
-        <div class="flow-head"><span>Whale money · last hour</span><span id="flow-txt">—</span></div>
-        <div class="bar"><div class="b" id="flow-b" style="width:50%"></div><div class="s" id="flow-s" style="width:50%"></div></div>
-      </div>
-      <div class="whales">
-        <h3>Biggest wallets · 6h</h3>
-        <ul class="wl" id="wallets"><li class="empty">Scanning meme pools…</li></ul>
-      </div>
-    </aside>
+    <div class="chips" id="cat-chips" role="group" aria-label="Filter by catalyst" hidden></div>
+    <div class="setup" id="cat-setup" hidden>
+      <strong>Catalysts use the same free Finnhub key as the stock feed</strong>
+      <div><button class="btn primary" id="cat-add-key" type="button">Add Finnhub key</button></div>
+    </div>
+    <ul class="feed" id="cat-feed"></ul>
+    <p class="fine" id="cat-fine"></p>
   </div>
 </section>
 
@@ -478,8 +358,7 @@ details.more form{margin-top:12px}
   <div class="panel">
     <div class="panel-head">
       <div class="subtabs" id="news-views" role="tablist" aria-label="News views">
-        <button class="subtab" type="button" role="tab" data-view="stocks">Stock news</button>
-        <button class="subtab" type="button" role="tab" data-view="memes">Meme coin news</button>
+        <button class="subtab" type="button" role="tab" data-view="stocks">Market news</button>
       </div>
       <span class="meta" id="news-meta"></span>
     </div>
@@ -488,7 +367,7 @@ details.more form{margin-top:12px}
       <div><button class="btn primary" id="news-add-key" type="button">Add Finnhub key</button></div>
     </div>
     <ul class="feed" id="news-feed"></ul>
-    <p class="fine">Headlines from Finnhub's market and crypto news plus news on your watchlist stocks, checked every 5 minutes. Stories rank higher for market-moving words (the Fed, inflation, earnings, the SEC, hacks, listings, ETFs…) and for naming your watchlist stocks or the meme coins being tracked, and fade over a few hours. Not financial advice.</p>
+    <p class="fine">Headlines from Finnhub's market news plus news on your watchlist stocks, checked every 5 minutes. Stories rank higher for market-moving words (the Fed, inflation, earnings, the SEC, mergers, upgrades…) and for naming your watchlist stocks, and fade over a few hours. Not financial advice.</p>
   </div>
 </section>
 
@@ -553,7 +432,7 @@ details.more form{margin-top:12px}
       </form>
     </aside>
   </div>
-  <p class="fine askfine">Ask sends your question and the details above to Anthropic's Claude to write an answer, looking up prices, analyst ratings, news and insider trades from Finnhub. We don't store what you ask. Answers are automated, can be wrong or out of date, and aren't reviewed by a person or a licensed adviser. Investing can lose money, and crypto and meme coins can go to zero.</p>
+  <p class="fine askfine">Ask sends your question and the details above to Anthropic's Claude to write an answer, looking up prices, analyst ratings, news and insider trades from Finnhub. We don't store what you ask. Answers are automated, can be wrong or out of date, and aren't reviewed by a person or a licensed adviser. Investing can lose money, and options can expire worthless.</p>
 </section>
 
 <section class="promo" id="promo" hidden aria-labelledby="promo-h">
@@ -565,29 +444,22 @@ details.more form{margin-top:12px}
 </section>
 
 <details class="settings" id="settings">
-  <summary>Settings: thresholds, watchlist, extra coins</summary>
+  <summary>Settings: watchlist, block size, Finnhub key</summary>
   <div class="sgrid">
-    <label for="sol-th">Solana whale size (USD per swap)<input type="number" id="sol-th" min="1" step="any"></label>
-    <label for="alert-th">Notify me of meme buys over (USD, 0 = off)<input type="number" id="alert-th" min="0" step="any"></label>
-    <label for="min-vol">Only scan meme pools trading at least (USD per 24h)<input type="number" id="min-vol" min="10000" step="10000"></label>
     <label for="stk-th">Stock block size (USD per print)<input type="number" id="stk-th" min="50000" step="50000"></label>
     <label for="watch">Stock watchlist (comma separated, up to 50)<input type="text" id="watch"></label>
     <label for="key">Finnhub API key<span class="row"><input type="password" id="key" autocomplete="off"><button class="btn" id="key-clear" type="button">Clear</button></span></label>
-    <label for="cg-key">CoinGecko API key (optional: faster meme scans; free Demo key works)<input type="password" id="cg-key" autocomplete="off" placeholder="CG-…"></label>
-    <label for="bq-key">Bitquery token (optional: whale swaps on every Solana coin, about 10s behind)<input type="password" id="bq-key" autocomplete="off"></label>
-    <label for="extra">Always scan this Solana token (mint address)<span class="row"><input type="text" id="extra" placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"><button class="btn" id="extra-add" type="button">Add</button></span><span id="extra-msg"></span></label>
-    <label>Coins you've viewed<span class="row"><span class="muted" id="seen-count"></span><button class="btn" id="seen-clear" type="button">Clear list</button></span></label>
   </div>
   <div class="row" style="padding:0 16px 18px"><button class="btn primary" id="save" type="button">Apply settings</button><span class="muted sm" id="save-msg"></span></div>
 </details>
 
-<p class="note">Every 15 seconds the site checks 5-minute trading volume on every meme pool it tracks (from DexScreener), then pulls whale swaps from the pools where the most money is moving (from GeckoTerminal, which allows about 10 requests a minute). New pools come from GeckoTerminal's trending and new lists plus DexScreener's boosted and newly listed tokens; only pools with at least your minimum 24h volume and $10K of liquidity are tracked. Click any swap to open its details in a new tab. Stock prints, quotes, news, analyst ratings and insider filings come from Finnhub, and each print is tagged with the tick test because trades don't say who bought or sold. Extra Whale Sonar tabs mirror the first one instead of making their own requests. None of this is financial advice.</p>
+<p class="note">Catalyst news, the earnings calendar, stock prints, quotes, news, analyst ratings and insider filings come from Finnhub, and each print is tagged with the tick test because trades don't say who bought or sold. Extra Whale Sonar tabs mirror the first one instead of making their own requests. None of this is financial advice.</p>
 <footer class="sitefoot">
   <span>© <span id="yr"></span> Whale Sonar</span>
   <a href="terms.html">Terms of Use</a>
   <a href="privacy.html">Privacy Policy</a>
   <a href="disclaimer.html">Investment Disclaimer</a>
-  <span class="fine2">Whale Sonar shows public market data for information only. It is not investment advice or a recommendation to buy or sell anything, and data may be delayed or wrong. Crypto and meme coins are extremely risky. No cookies except one to keep you signed in; no ads or tracking.</span>
+  <span class="fine2">Whale Sonar shows public market data for information only. It is not investment advice or a recommendation to buy or sell anything, and data may be delayed or wrong. Options can expire worthless. No cookies except one to keep you signed in; no ads or tracking.</span>
 </footer>
 </div>
 
@@ -708,182 +580,6 @@ function debounce(fn, ms){ let t = 0; return () => { if (!t) t = setTimeout(() =
 const isoDay = n => new Date(Date.now() - n*864e5).toISOString().slice(0,10);
 const nyDay = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA", {timeZone:"America/New_York"});
 const rh = s => "https://robinhood.com/us/en/stocks/"+encodeURIComponent(s)+"/";
-const photonUrl = pool => "https://photon-sol.tinyastro.io/en/lp/"+pool;
-const walletUrl = w => "https://birdeye.so/solana/wallet-analyzer/"+w;
-const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,90}$/;
-const DS = "https://api.dexscreener.com";
-const BRAND_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4v16M12 7v13M19 3v17" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="9" width="4" height="6" rx="1" fill="var(--sell)"/><rect x="10" y="11" width="4" height="5" rx="1" fill="var(--buy)"/><rect x="17" y="6" width="4" height="8" rx="1" fill="var(--sonar)"/></svg>';
-const fact = (k, v, cls) => '<div class="fact"><div class="k">'+esc(k)+'</div><div class="v '+(cls || "")+'">'+esc(v)+'</div></div>';
-
-// ---------- coins you've viewed, keyed by mint address so look-alike tickers stay apart ----------
-const SEEN_MAX = 600;
-function seenMap(){ const m = store.get("seen", null); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
-function markSeen(mint, sym){
-  if (!mint || !B58.test(mint)) return;
-  const m = seenMap(), prev = m[mint];
-  m[mint] = {first:prev ? prev.first : Date.now(), last:Date.now(), sym:String(sym || (prev && prev.sym) || "?").slice(0, 40)};
-  const keys = Object.keys(m);
-  if (keys.length > SEEN_MAX) for (const k of keys.sort((a, b) => m[a].last - m[b].last).slice(0, keys.length - SEEN_MAX)) delete m[k];
-  store.set("seen", m);
-}
-// Other coins you've viewed that share this ticker but have a different mint.
-function lookalikes(mint, sym, m = seenMap()){
-  const key = String(sym || "").toUpperCase();
-  return key ? Object.entries(m).filter(([k, v]) => k !== mint && String(v.sym).toUpperCase() === key).map(([k, v]) => ({mint:k, ...v})) : [];
-}
-// Two colors derived from the mint, so the same coin always gets the same badge.
-function mintBadge(mint){
-  if (!mint) return "";
-  let h = 2166136261;
-  for (let i = 0; i < mint.length; i++){ h ^= mint.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const a = (h >>> 0) % 360, b = (a + 90 + ((h >>> 9) % 180)) % 360;
-  return '<span class="mbadge" title="Coin address '+esc(mint)+'" style="background:linear-gradient(135deg,hsl('+a+' 70% 55%) 50%,hsl('+b+' 70% 45%) 50%)"></span>';
-}
-// Tags for a row: viewed before, and/or a warning that a coin you viewed has this same ticker.
-function seenTags(mint, sym, m){
-  if (!mint) return "";
-  const me = m[mint], twins = lookalikes(mint, sym, m);
-  let out = "";
-  if (me) out += '<span class="tag seen" title="You opened this exact coin '+esc(ago(me.last))+'">✓ viewed</span>';
-  if (twins.length) out += '<span class="tag twin" title="You viewed a different coin with the ticker '+esc(sym)+': '+esc(twins.map(t => short(t.mint)).join(", "))+'. Check the address before you buy.">'+(me ? "another "+esc(sym)+" exists" : "different "+esc(sym)+"")+'</span>';
-  return out;
-}
-// The feed is saved as compact rows so the trade tab can show a wallet's other swaps.
-function readFeedRows(){
-  const f = store.get("feed", null);
-  if (!f || f.v !== 1 || !Array.isArray(f.rows)) return [];
-  return f.rows.map(r => ({id:r[0], pool:r[1], sym:r[2], mint:r[3], t:r[4], kind:r[5], usd:r[6], wallet:r[7], tx:r[8], amount:r[9], px:r[10], mcap:r[11], liq:r[12], created:r[13]}));
-}
-function tradeHref(t){
-  const q = new URLSearchParams({view:"trade", s:t.sym, m:t.mint, p:t.pool, w:t.wallet, x:t.tx, k:t.kind,
-    u:String(Math.round(t.usd*100)/100), a:String(t.amount), px:String(t.px || 0), t:String(t.t),
-    c:String(Math.round(t.mcap || 0)), l:String(Math.round(t.liq || 0)), d:String(t.created || 0)});
-  return location.pathname+"?"+q.toString();
-}
-function solRowHTML(t, seen = seenMap()){
-  const impact = t.liq ? t.usd / t.liq * 100 : null;
-  const newPool = t.created && t.t - t.created < 864e5;
-  const side = t.kind === "sell" ? "sell" : "buy";
-  return '<li class="'+side+(t.big ? ' tier-3' : '')+(t.flash ? ' new' : '')+(t.mint && seen[t.mint] ? ' seen' : '')+'">'+
-    '<a class="rowlink" href="'+esc(tradeHref(t))+'" target="_blank" rel="noopener" title="Open this trade in a new tab" data-mint="'+esc(t.mint || "")+'" data-sym="'+esc(t.sym)+'">'+
-    '<span class="stripe"></span><div>'+
-    '<div class="line1">'+mintBadge(t.mint)+'<span class="sym">'+esc(t.sym)+'</span><span class="kind">'+side+'</span><span class="muted sm">'+num(t.amount)+' '+esc(t.sym)+'</span>'+(newPool ? '<span class="tag">new pool</span>' : '')+(t.rep > 1 ? '<span class="tag" title="Whale buys of this coin from this wallet in the last 6 hours">'+t.rep+(t.rep >= 10 ? '× · likely a bot' : '× buyer')+'</span>' : '')+seenTags(t.mint, t.sym, seen)+'</div>'+
-    '<div class="line2"><span class="addr" title="Wallet">'+esc(short(t.wallet))+'</span>'+(t.mint ? '<span class="addr coin" title="Coin address '+esc(t.mint)+'">coin '+esc(short(t.mint))+'</span>' : '')+'<span>MC '+(t.mcap ? usd(t.mcap) : '—')+'</span>'+
-    (impact != null && impact >= 0.1 ? '<span>'+(impact >= 10 ? impact.toFixed(0) : impact.toFixed(1))+'% of pool</span>' : '')+'</div></div>'+
-    '<div><div class="usd">'+usd(t.usd)+'</div><div class="ago" data-t="'+t.t+'">'+ago(t.t)+'</div></div></a></li>';
-}
-
-// ---------- trade tab: opened in a new tab when a swap is clicked ----------
-function tradeView(q){
-  const g = k => q.get(k) || "";
-  const T = {sym:g("s").slice(0,40) || "?", mint:g("m"), pool:g("p"), wallet:g("w"), tx:g("x"), kind:g("k") === "sell" ? "sell" : "buy",
-    usd:+g("u") || 0, amount:+g("a") || 0, px:+g("px") || 0, t:+g("t") || 0, mcap:+g("c") || 0, liq:+g("l") || 0, created:+g("d") || 0};
-  for (const k of ["mint","pool","wallet","tx"]) if (!B58.test(T[k])) T[k] = "";
-  document.title = T.sym+" whale "+T.kind+" · Whale Sonar";
-  const L = {
-    photon: (T.mint || T.pool) && photonUrl(T.mint || T.pool), // Photon opens its own pool for a token address
-    birdeye: T.wallet && walletUrl(T.wallet),
-    gmgn: T.wallet && "https://gmgn.ai/sol/address/"+T.wallet,
-    solW: T.wallet && "https://solscan.io/account/"+T.wallet,
-    solTx: T.tx && "https://solscan.io/tx/"+T.tx,
-    solTok: T.mint && "https://solscan.io/token/"+T.mint,
-    dex: T.pool && "https://dexscreener.com/solana/"+T.pool,
-    gecko: T.pool && "https://www.geckoterminal.com/solana/pools/"+T.pool
-  };
-  const ext = (href, text, cls) => href ? '<a'+(cls ? ' class="'+cls+'"' : '')+' href="'+esc(href)+'" target="_blank" rel="noopener">'+text+'</a>' : "";
-  const arow = (label, val, href) => val ? '<div class="arow"><span class="k">'+label+'</span><code>'+esc(val)+'</code><span class="acts">'+ext(href, "Solscan ↗")+'<button class="btn copy" type="button" data-copy="'+esc(val)+'">Copy</button></span></div>' : "";
-  const impact = T.liq ? T.usd / T.liq * 100 : null;
-  const when = T.t ? new Date(T.t) : null;
-  const home = esc(location.pathname);
-  // Say whether this exact coin was opened before (by address, not ticker), then record this visit.
-  const seen0 = seenMap(), before = T.mint && seen0[T.mint], twins = T.mint ? lookalikes(T.mint, T.sym, seen0) : [];
-  const seenNote = !T.mint ? "" : '<div class="seennote"><div>'+
-    (before ? '<span class="tag seen">✓ viewed</span> You first opened this coin '+esc(ago(before.first))+(before.last !== before.first ? ', last '+esc(ago(before.last)) : '')+'.' : '<span class="tag">new to you</span> First time you\'ve opened this coin.')+'</div>'+
-    (twins.length ? '<div class="twinwarn"><span class="tag twin">heads up</span> You\'ve also viewed '+(twins.length === 1 ? 'a different coin' : twins.length+' different coins')+' called '+esc(T.sym)+': '+twins.map(t => mintBadge(t.mint)+'<code>'+esc(short(t.mint))+'</code> '+esc(ago(t.last))).join(", ")+'. Check the token address below before you buy.</div>' : '')+
-    '</div>';
-  markSeen(T.mint, T.sym);
-  const w = document.createElement("div");
-  w.className = "wrap";
-  w.innerHTML =
-    '<header class="detail-head"><a class="brand" href="'+home+'">'+BRAND_SVG+'Whale Sonar <small>trade details</small></a><div class="status"><button class="btn" id="d-exit" type="button">✕ Close</button></div></header>'+
-    '<main class="detail">'+
-      '<section class="dhead '+T.kind+'"><img id="d-img" alt="" hidden>'+
-        '<div><div class="eyebrow '+T.kind+'"><span class="kind">whale '+T.kind+'</span><span>'+(when ? esc(when.toLocaleString()) : "")+'</span><span id="d-ago">'+(T.t ? ago(T.t) : "")+'</span></div>'+
-        '<h1>'+mintBadge(T.mint)+esc(T.sym)+'</h1><div class="muted sm" id="d-name">'+(T.mint ? esc(short(T.mint)) : "")+'</div>'+seenNote+'</div>'+
-        '<div class="big">'+usd(T.usd)+'</div></section>'+
-      '<section class="actions">'+ext(L.photon, "Buy "+esc(T.sym)+" on Photon ↗", "cta photon")+ext(L.birdeye, "Track this wallet ↗", "cta track")+'</section>'+
-      '<p class="links sm"><span class="muted">Wallet also on</span>'+ext(L.gmgn, "GMGN")+ext(L.solW, "Solscan")+'<span class="muted">· Coin charts</span>'+ext(L.dex, "DexScreener")+ext(L.gecko, "GeckoTerminal")+'</p>'+
-      '<section><h3>The trade</h3><div class="facts">'+
-        fact("Side", T.kind === "buy" ? "Bought" : "Sold")+
-        fact("Size", usd(T.usd))+
-        fact("Tokens", num(T.amount)+" "+T.sym)+
-        fact("Price", fmtPx(T.px))+
-        fact("Market cap then", T.mcap ? usd(T.mcap) : "—")+
-        fact("Pool liquidity then", T.liq ? usd(T.liq) : "—")+
-        fact("Share of pool", impact != null ? impact.toFixed(2)+"%" : "—")+
-        fact("Pool age at trade", T.created && T.t ? dur(T.t - T.created) : "—")+
-      '</div></section>'+
-      '<section><h3>Since this trade <span class="muted" id="d-live-at"></span></h3><div class="facts" id="d-live">'+fact("Live price", "Loading…")+'</div><p class="links sm" id="d-socials"></p></section>'+
-      '<section><h3>Addresses</h3><div class="addrs">'+arow("Wallet", T.wallet, L.solW)+arow("Transaction", T.tx, L.solTx)+arow("Token", T.mint, L.solTok)+arow("Pool", T.pool, L.gecko)+'</div></section>'+
-      '<section><h3>This wallet in your feed</h3><div class="panel"><ul class="feed" id="d-wallet"></ul></div></section>'+
-    '</main>';
-  document.body.appendChild(w);
-  // Trade pages open in their own tab, so closing it returns to the feed; if the browser won't close it, go to the feed.
-  const exit = () => { window.close(); setTimeout(() => { location.href = location.pathname; }, 150); };
-  $("d-exit").onclick = exit;
-  addEventListener("keydown", e => { if (e.key === "Escape") exit(); });
-
-  w.addEventListener("click", e => {
-    const b = e.target.closest("button[data-copy]");
-    if (!b) return;
-    const code = b.closest(".arow") && b.closest(".arow").querySelector("code");
-    const selectIt = () => { if (!code) return; const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; };
-    try { navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); }, selectIt); } catch { selectIt(); }
-  });
-
-  const mine = readFeedRows().filter(r => r.wallet === T.wallet && r.tx !== T.tx).sort((a, b) => b.t - a.t).slice(0, 30);
-  $("d-wallet").innerHTML = mine.length ? mine.map(solRowHTML).join("") : '<li class="empty">No other whale swaps from this wallet in your recent feed.</li>';
-
-  async function live(){
-    if (!T.pool){ $("d-live").innerHTML = fact("Live price", "No pool address in this link"); return; }
-    try {
-      const r = await fetch(DS+"/latest/dex/pairs/solana/"+T.pool);
-      if (!r.ok) throw new Error("HTTP "+r.status);
-      const j = await r.json();
-      const p = (j.pairs && j.pairs[0]) || j.pair;
-      if (!p) throw new Error("pool not listed");
-      const now = +p.priceUsd || 0;
-      const since = T.px && now ? (now / T.px - 1) * 100 : null;
-      const tone = v => v == null || !isFinite(v) ? "" : v >= 0 ? "pos" : "neg";
-      const pc = p.priceChange || {};
-      $("d-live").innerHTML =
-        fact("Price now", fmtPx(now))+
-        fact("Since this trade", pct(since), tone(since))+
-        fact("Market cap now", usd(+p.marketCap || +p.fdv || 0))+
-        fact("Liquidity now", usd(+(p.liquidity && p.liquidity.usd) || 0))+
-        fact("24h volume", usd(+(p.volume && p.volume.h24) || 0))+
-        fact("1h change", pct(pc.h1), tone(pc.h1))+
-        fact("24h change", pct(pc.h24), tone(pc.h24))+
-        fact("Exchange", p.dexId || "—");
-      $("d-live-at").textContent = "· live, updates every 30s";
-      if (p.baseToken && p.baseToken.name) $("d-name").textContent = p.baseToken.name+(T.mint ? " · "+short(T.mint) : "");
-      const img = $("d-img"), src = p.info && p.info.imageUrl;
-      if (src && /^https:\/\//.test(src) && img.hidden){ img.onload = () => { img.hidden = false; }; img.src = src; }
-      const info = p.info || {};
-      const soc = [...(info.websites || []).map(x => [x.label || "Website", x.url]), ...(info.socials || []).map(x => [x.type ? x.type[0].toUpperCase()+x.type.slice(1) : "Social", x.url])]
-        .filter(x => /^https?:\/\//.test(x[1] || ""));
-      $("d-socials").innerHTML = soc.length ? '<span class="muted">Project links</span>'+soc.map(x => '<a href="'+esc(x[1])+'" target="_blank" rel="noopener nofollow">'+esc(x[0])+'</a>').join("") : "";
-    } catch(e){
-      $("d-live").innerHTML = fact("Live price", "Couldn't load right now ("+e.message+")");
-    }
-  }
-  live();
-  setInterval(live, 30000);
-  setInterval(() => { if (T.t) $("d-ago").textContent = ago(T.t); }, 15000);
-}
-
-const params = new URLSearchParams(location.search);
-if (params.get("view") === "trade"){ tradeView(params); return; }
 
 // ---------- color theme: system, light or dark ----------
 const THEMES = ["system","light","dark"];
@@ -1133,41 +829,32 @@ const OLD_DEFAULT = "SPY,QQQ,NVDA,TSLA,AAPL,MSFT,AMZN,META,AMD,GOOGL,PLTR,COIN,M
 let watch0 = store.get("watch", null);
 if (!Array.isArray(watch0) || !watch0.length || watch0.join() === OLD_DEFAULT) watch0 = DEFAULT_WATCH;
 const S = {
-  solTh: store.get("solTh", 2500),
-  alertTh: store.get("alertTh", 0),
-  minVol: store.get("minVol", 100000),
   stkTh: store.get("stkTh", 1000000),
   watch: watch0.slice(0, 50),
-  key: store.get("key", ""),
-  cgKey: store.get("cgKey", ""),
-  bqKey: store.get("bqKey", ""),
-  extra: store.get("extra", []),
-  band: store.get("band", "all")
+  key: store.get("key", "")
 };
-let solView = store.get("solView", "buys"), stkView = store.get("stkView", "movers"), newsView = store.get("newsView", "stocks");
-if (!["buys","big","all","calc"].includes(solView)) solView = "buys";
+let catView = store.get("catView", "breakout"), catType = store.get("catType", "all"), stkView = store.get("stkView", "movers"), newsView = "stocks";
+if (!["breakout","news","earnings"].includes(catView)) catView = "breakout";
 if (!["movers","latest","biggest","insider"].includes(stkView)) stkView = "movers";
 const SD = {}; // per-ticker Finnhub data
 const sd = s => SD[s] || (SD[s] = {busy:new Set()});
 const nameOf = s => NAMES[s] || (SD[s] && SD[s].prof && SD[s].prof.name) || s;
 const marketOf = s => MARKET_OF[s] || (SD[s] && SD[s].prof && SD[s].prof.ind) || "Other";
-const renderSolSoon = debounce(renderSol, 400);
+const renderCatSoon = debounce(renderCat, 500);
 const renderStocksSoon = debounce(renderStocks, 500);
 const renderSignalsSoon = debounce(renderSignals, 600);
 
 // ---------- tabs ----------
-const TABS = ["memes","stocks","signals","news","ask"];
-let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tab", "memes");
-if (!TABS.includes(tab)) tab = "memes";
+const TABS = ["cat","stocks","signals","news","ask"];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tab", "cat");
+if (!TABS.includes(tab)) tab = "cat";
 function showTab(t){
-  if (t === "ask" && $("mt-ask").hidden) t = "memes"; // Ask appears only when the server has it turned on
+  if (t === "ask" && $("mt-ask").hidden) t = "cat"; // Ask appears only when the server has it turned on
   tab = t; store.set("tab", t);
   for (const b of document.querySelectorAll(".mtab")){ const on = b.dataset.tab === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
   for (const id of TABS) $("p-"+id).hidden = id !== t;
   if (location.hash !== "#"+t){ try { history.replaceState(null, "", "#"+t); } catch {} }
-  if (t === "memes") renderSol();
-  // Bitquery bills streaming minutes and query points, so it only runs while the Meme coins tab is open.
-  if (t === "memes"){ bqStream(); bqPoll(); } else { bqStopStream(); updateSolStatus(); }
+  if (t === "cat") renderCat();
   if (t === "stocks") renderStocks();
   if (t === "signals") renderSignals();
   if (t === "news") renderNews();
@@ -1196,514 +883,9 @@ function claimLeader(){
 }
 let isLeader = claimLeader();
 addEventListener("pagehide", () => { const l = store.get("leader", null); if (l && l.id === TAB) store.del("leader"); });
-addEventListener("storage", e => { if (e.key && /^ws:(key|cgKey|bqKey|watch|solTh|alertTh|minVol|stkTh|extra)$/.test(e.key) && e.newValue !== e.oldValue) location.reload(); });
+addEventListener("storage", e => { if (e.key && /^ws:(key|watch|stkTh)$/.test(e.key) && e.newValue !== e.oldValue) location.reload(); });
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---------- Solana: find high-volume meme pools, watch where money is moving, pull whale swaps ----------
-const GT = "https://api.geckoterminal.com/api/v2";
-// Stables, SOL and large non-meme tokens that show up in the "top" lists.
-const SKIP_MINTS = new Set([
-  "So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-  "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
-  "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL", "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3", "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
-  "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1", "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
-  "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij", "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs", "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
-  "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux", "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof", "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ"
-]);
-const MIN_LIQ = 10000, MAX_POOLS = 150, KEEP_MS = 12*36e5;
-const BANDS = {all:[0, Infinity], micro:[0, 1e6], small:[1e6, 1e7], mid:[1e7, 1e8], large:[1e8, Infinity]};
-const pools = new Map();     // pool address -> pool
-const solTrades = new Map(); // trade id -> trade
-const scannedOnce = new Set();
-let walletFilter = null, discovering = false, scanning = false, pulsing = false, lastScanAt = 0;
-
-// GeckoTerminal's keyless API allows about 10 requests a minute per network, shared with anything else on it.
-// Space requests 6.5s apart, widen the gap when rate-limited and narrow it again as requests succeed.
-const GAP_MIN = 6500, GAP_MAX = 30000;
-// With the user's own CoinGecko key (same GeckoTerminal data, a limit of its own) scan every 2s, about 30 a minute.
-// ponytail: fixed 2s for every plan; the free Demo key's 10K calls a month last ~5-6 hours at this pace.
-const CG = {demo:"https://api.coingecko.com/api/v3/onchain", pro:"https://pro-api.coingecko.com/api/v3/onchain"};
-let cgPlan = store.get("cgPlan", "demo"), cgOff = false;
-const keyed = () => !!S.cgKey && !cgOff;
-const gapMin = () => keyed() ? 2000 : GAP_MIN;
-const gtFetch = path => keyed()
-  ? fetch(CG[cgPlan] + path, {headers:{accept:"application/json", ["x-cg-"+cgPlan+"-api-key"]:S.cgKey}})
-  : fetch(GT + path, {headers:{accept:"application/json"}});
-const gq = []; let gBusy = false, gGap = gapMin(), gtLimited = false;
-// prio 1 = whale-swap scans, which go ahead of pool discovery (prio 0).
-function gt(path, prio = 0){ return new Promise((res, rej) => { gq.push({path, res, rej, tries:0, prio}); gPump(); }); }
-async function gPump(){
-  if (!isLeader){ for (const j of gq.splice(0)) j.rej(new Error("another tab is fetching")); return; }
-  if (gBusy || !gq.length) return;
-  gBusy = true;
-  let k = 0;
-  for (let i = 1; i < gq.length; i++) if (gq[i].prio > gq[k].prio) k = i;
-  const job = gq.splice(k, 1)[0];
-  // GeckoTerminal's 429 carries no CORS headers, so the browser reports it as a network error.
-  let limited = false;
-  try {
-    const wasKeyed = keyed(), r = await gtFetch(job.path);
-    if (wasKeyed && (r.status === 401 || r.status === 403 || r.status === 429)){
-      const msg = ((await r.json().catch(() => ({}))).status || {}).error_message || "";
-      if (r.status !== 429 && !job.swapped){ job.swapped = true; cgPlan = cgPlan === "demo" ? "pro" : "demo"; store.set("cgPlan", cgPlan); gq.unshift(job); } // Demo and paid keys use different URLs: try the other one
-      else if (r.status !== 429 || /month|credit|plan|upgrade/i.test(msg)){ cgOff = true; gGap = GAP_MIN; gq.unshift(job); $("save-msg").textContent = "CoinGecko key isn't working ("+(msg || "HTTP "+r.status)+"), so meme scans use the free limit."; }
-      else limited = true;
-    }
-    else if (r.status === 429) limited = true;
-    else if (!r.ok) job.rej(new Error("HTTP "+r.status));
-    else {
-      gGap = Math.max(gapMin(), Math.round(gGap * 0.9));
-      const j = await r.json();
-      if (gtLimited){ gtLimited = false; updateSolStatus(); renderSolSoon(); }
-      job.res(j);
-    }
-  } catch(e){ limited = true; }
-  if (limited){
-    gGap = Math.min(GAP_MAX, Math.round(gGap * 1.6));
-    if (!gtLimited){ gtLimited = true; renderSolSoon(); }
-    // A scan that keeps failing is dropped quickly so the next pick can use fresher activity data.
-    if (++job.tries <= (job.prio ? 2 : 6)) gq.unshift(job); else job.rej(new Error("GeckoTerminal is busy"));
-    setStatus("st-sol", "warn", "Solana: swap source is rate-limiting, slowing down");
-    await sleep(gGap * 2);
-  }
-  setTimeout(() => { gBusy = false; gPump(); }, gGap);
-}
-
-function poolFromGT(p, src){
-  const a = p.attributes || {}, vol = a.volume_usd || {};
-  return {addr:a.address, name:a.name || "", sym:(a.name || "?").split(" / ")[0].trim(),
-    mint:(p.relationships?.base_token?.data?.id || "").replace(/^solana_/, ""),
-    mcap:+a.market_cap_usd || +a.fdv_usd || 0, liq:+a.reserve_in_usd || 0, vol24:+vol.h24 || 0, vol1h:+vol.h1 || 0,
-    created:Date.parse(a.pool_created_at) || 0, dex:p.relationships?.dex?.data?.id || "", src};
-}
-// Exchanges Photon trades on (its Dexes filter, Sep 2026: Pump.fun, PumpSwap, Raydium LaunchLab/V4/CLMM/CPMM,
-// Meteora DBC/DAMM/DLMM/DYN, Boop.fun, Moonit, Orca, Heaven), as GeckoTerminal/DexScreener dex ids; letsbonk (LaunchLab)
-// and bags (Meteora DBC) launch on those. PHOTON_PROTO is the same list as Bitquery protocol names.
-// ponytail: hand-kept; add a venue here when Photon adds one to that filter.
-const PHOTON_DEX = /^(raydium|pump|meteora|orca|launchlab|moonit|moonshot|boop|heaven|letsbonk|bags)/;
-const PHOTON_PROTO = /pump|raydium|meteora|orca|whirlpool|moonit|moonshot|boop|heaven|launchlab/i;
-const qualifies = o => !!o.addr && !!o.mint && !SKIP_MINTS.has(o.mint) && (!o.dex || PHOTON_DEX.test(o.dex)) && o.liq >= MIN_LIQ && (o.vol24 >= S.minVol || o.vol1h >= S.minVol / 6);
-function upsertPool(o){
-  const p = pools.get(o.addr);
-  if (!p){ pools.set(o.addr, {...o, lastScan:0, hits:0, lastHit:0, v5:0, b5:0, s5:0, pc5:0, pulseAt:0, acc:0}); return; }
-  for (const k of ["mcap","liq","vol24","vol1h","created"]) if (o[k]) p[k] = o[k];
-  if (o.pinned) p.pinned = true;
-}
-async function discoverGT(){
-  if (discovering || !isLeader) return;
-  discovering = true;
-  // Only two lists: requests are scarce and whale scans need them more; DexScreener finds the rest.
-  for (const [path, src] of [["/networks/solana/trending_pools?page=1", "trending"], ["/networks/solana/new_pools?page=1", "new"]]){
-    if (!isLeader) break;
-    try {
-      const r = await gt(path);
-      for (const p of (r.data || [])){ const o = poolFromGT(p, src); if (qualifies(o) || pools.has(o.addr)) upsertPool(o); }
-      updateSolStatus();
-    } catch {}
-  }
-  for (const m of S.extra) if (isLeader) await addTokenPool(m, true);
-  prunePools();
-  updateSolStatus();
-  discovering = false;
-  pulse();
-}
-// DexScreener's boosted and newly profiled tokens surface smaller caps that GeckoTerminal's lists miss.
-async function discoverDexScreener(){
-  if (!isLeader) return;
-  const mints = new Set();
-  for (const path of ["/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1"]){
-    try {
-      const r = await fetch(DS + path);
-      if (!r.ok) continue;
-      for (const x of [].concat(await r.json())) if (x && x.chainId === "solana" && B58.test(x.tokenAddress || "") && !SKIP_MINTS.has(x.tokenAddress)) mints.add(x.tokenAddress);
-    } catch {}
-  }
-  const list = [...mints];
-  for (let i = 0; i < list.length; i += 30){
-    try {
-      const r = await fetch(DS+"/tokens/v1/solana/"+list.slice(i, i + 30).join(","));
-      if (!r.ok) continue;
-      const best = new Map();
-      for (const p of [].concat(await r.json())){
-        const m = p && p.baseToken && p.baseToken.address;
-        if (!m || p.chainId !== "solana" || !mints.has(m)) continue;
-        const cur = best.get(m);
-        if (!cur || (+(p.liquidity?.usd) || 0) > (+(cur.liquidity?.usd) || 0)) best.set(m, p);
-      }
-      for (const p of best.values()){
-        const o = {addr:p.pairAddress, name:(p.baseToken.symbol || "?")+" / "+(p.quoteToken?.symbol || ""), sym:p.baseToken.symbol || "?", mint:p.baseToken.address,
-          mcap:+p.marketCap || +p.fdv || 0, liq:+(p.liquidity?.usd) || 0, vol24:+(p.volume?.h24) || 0, vol1h:+(p.volume?.h1) || 0, created:+p.pairCreatedAt || 0, dex:p.dexId || "", src:"boosted"};
-        if (qualifies(o)) upsertPool(o);
-      }
-    } catch {}
-  }
-  prunePools();
-  updateSolStatus();
-}
-// Every 15s: 5-minute volume and buy/sell counts for every tracked pool, 30 pools per request.
-async function pulse(){
-  if (pulsing || !isLeader || !pools.size) return;
-  pulsing = true;
-  const addrs = [...pools.keys()];
-  for (let i = 0; i < addrs.length; i += 30){
-    try {
-      const r = await fetch(DS+"/latest/dex/pairs/solana/"+addrs.slice(i, i + 30).join(","));
-      if (!r.ok) continue;
-      const j = await r.json(), now = Date.now();
-      for (const p of (j.pairs || [])){
-        const pool = pools.get(p.pairAddress); if (!pool) continue;
-        const tx = (p.txns && p.txns.m5) || {};
-        pool.v5 = +(p.volume?.m5) || 0; pool.b5 = +tx.buys || 0; pool.s5 = +tx.sells || 0; pool.pc5 = +(p.priceChange?.m5) || 0;
-        if (pool.pulseAt) pool.acc = (pool.acc || 0) + pool.v5 * Math.min(now - pool.pulseAt, 300e3) / 300e3;
-        pool.mcap = +p.marketCap || +p.fdv || pool.mcap;
-        pool.liq = +(p.liquidity?.usd) || pool.liq;
-        pool.vol1h = +(p.volume?.h1) || 0;
-        pool.vol24 = +(p.volume?.h24) || pool.vol24;
-        pool.pulseAt = now;
-      }
-    } catch {}
-  }
-  pulsing = false;
-  if (solView === "big") renderHot();
-  saveFeedSoon();
-}
-async function addTokenPool(mint, quiet){
-  try {
-    if (!B58.test(mint)) throw new Error("that isn't a Solana token address");
-    const r = await gt("/networks/solana/tokens/"+mint+"/pools?page=1");
-    const p = (r.data || [])[0];
-    if (!p) throw new Error("no pools found");
-    const o = poolFromGT(p, "watch");
-    if (!o.mint) o.mint = mint;
-    o.pinned = true;
-    upsertPool(o);
-    updateSolStatus();
-    if (!quiet) $("extra-msg").textContent = "Added "+o.name+".";
-    return true;
-  } catch(e){ if (!quiet) $("extra-msg").textContent = "Couldn't add that token: "+e.message; return false; }
-}
-function prunePools(){
-  if (pools.size <= MAX_POOLS) return;
-  const drop = [...pools.values()].filter(p => !p.pinned).sort((a, b) => (a.hits - b.hits) || (a.vol24 - b.vol24)).slice(0, pools.size - MAX_POOLS);
-  for (const p of drop) pools.delete(p.addr);
-}
-// Scan next wherever the most unseen money should be: the pool's current dollar-per-second rate
-// (5-minute volume when fresh) times the time since we last looked, capped at an hour.
-// A pool whose volume since its last scan (summed from the 15s pulses) is under the whale threshold
-// can't hold a new whale swap, so it's skipped to save the request.
-// ponytail: pulses missed while another tab led undercount, so such a pool waits for fresh volume.
-function pickPool(){
-  const now = Date.now();
-  let best = null, top = -1;
-  for (const p of pools.values()){
-    if (p.lastScan && now - p.lastScan < 15e3) continue;
-    const fresh = p.pulseAt && now - p.pulseAt < 90e3;
-    const rate = Math.max(fresh ? p.v5 / 300 : (p.vol1h || p.vol24 / 24) / 3600, p.vol24 / 86400 * 0.2, 0.01);
-    const since = p.lastScan ? Math.min(now - p.lastScan, 36e5) : 36e5;
-    if (p.lastScan && fresh && p.acc < S.solTh && p.v5 < S.solTh) continue;
-    const s = rate * since * (now - p.lastHit < 30*60e3 ? 1.5 : 1);
-    if (s > top){ top = s; best = p; }
-  }
-  return best;
-}
-async function scanLoop(){
-  if (!isLeader){ scanning = false; return; }
-  if (bqFeeding()){ setTimeout(scanLoop, 5000); return; } // Bitquery covers every coin; scanning too would list each swap twice
-  scanning = true;
-  const pool = pickPool();
-  if (!pool){ setTimeout(scanLoop, 1500); return; }
-  pool.lastScan = Date.now(); pool.acc = 0;
-  const wasScanned = scannedOnce.has(pool.addr);
-  try {
-    const r = await gt("/networks/solana/pools/"+pool.addr+"/trades?trade_volume_in_usd_greater_than="+Math.round(S.solTh), 1);
-    lastScanAt = Date.now();
-    ingest(pool, r.data || [], wasScanned);
-  } catch(e){
-    if (/HTTP 404/.test(e.message) && !pool.pinned) pools.delete(pool.addr);
-  }
-  scannedOnce.add(pool.addr);
-  updateSolStatus();
-  setTimeout(scanLoop, 50);
-}
-function ingest(pool, list, wasScanned){
-  let added = 0;
-  const now = Date.now();
-  for (const t of list){
-    if (solTrades.has(t.id)) continue;
-    const a = t.attributes || {}, buy = a.kind === "buy";
-    const tr = {id:t.id, pool:pool.addr, sym:pool.sym, mint:pool.mint, t:Date.parse(a.block_timestamp), kind:buy ? "buy" : "sell",
-      usd:+a.volume_in_usd || 0, wallet:a.tx_from_address || "", tx:a.tx_hash || "",
-      amount:+(buy ? a.to_token_amount : a.from_token_amount) || 0, px:+(buy ? a.price_to_in_usd : a.price_from_in_usd) || 0,
-      mcap:pool.mcap, liq:pool.liq, created:pool.created, fresh:wasScanned, seen:now};
-    if (!tr.t || now - tr.t > KEEP_MS) continue;
-    solTrades.set(t.id, tr); added++;
-    if (now - tr.t < 30*60e3) pool.lastHit = now;
-    if (buy && S.alertTh && tr.usd >= S.alertTh && now - tr.t < 10*60e3) notifyBuy(tr);
-  }
-  if (added){ pool.hits += added; renderSolSoon(); }
-}
-// Only the fetching tab ingests trades, so each buy alerts once; the tag stops a new leader re-alerting the same trade.
-function notifyBuy(t){
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  try {
-    const n = new Notification("Whale buy: "+usd(t.usd)+" of "+t.sym, {body:"MC "+(t.mcap ? usd(t.mcap) : "—")+" · "+ago(t.t)+" · click to open on Photon", tag:t.id});
-    n.onclick = () => { window.open(photonUrl(t.mint || t.pool), "_blank", "noopener"); n.close(); };
-  } catch {}
-}
-// ---------- Bitquery (optional token): one query covers whale swaps on every Solana coin ----------
-const BQ = "https://streaming.bitquery.io/graphql";
-const BASE_MINTS = ["So11111111111111111111111111111111111111112", "11111111111111111111111111111111", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"];
-const bqMeta = new Map(); // mint -> {photon, pool, mcap, liq, created, at} from DexScreener
-let bqOff = false, bqFails = 0, bqSince = 0, bqBusy = false, bqWs = null, bqLive = false, bqRetry = 0, bqNextTry = 0;
-// bqOff stops only the 10s checks (points used up, bad token); the stream keeps retrying, since streaming minutes are billed separately.
-const bqOn = () => !!S.bqKey;
-const bqFeeding = () => bqOn() && (bqLive || !bqOff); // Bitquery is supplying the swaps, so GeckoTerminal scans pause
-// Swaps over the whale size on either side, not counting SOL/USDC/USDT legs. The stream uses the same filter, live.
-function bqQuery(live){
-  const th = JSON.stringify(String(S.solTh)), base = JSON.stringify(BASE_MINTS);
-  const side = k => "{Trade: {"+k+": {AmountInUSD: {gt: "+th+"}, Currency: {MintAddress: {notIn: "+base+"}}}}}";
-  const where = "Transaction: {Result: {Success: true}}, any: ["+side("Buy")+", "+side("Sell")+"]";
-  const fields = "{Block {Time} Transaction {Signature Signer} Trade {Market {MarketAddress} Dex {ProtocolName} Buy {Amount AmountInUSD PriceInUSD Currency {Symbol MintAddress}} Sell {Amount AmountInUSD PriceInUSD Currency {Symbol MintAddress}}}}";
-  if (live) return "subscription {Solana {DEXTrades(where: {"+where+"}) "+fields+"}}";
-  // Look back to the newest swap already seen (30s overlap, ids dedupe), at most 10 minutes.
-  const since = new Date(Math.max(bqSince, Date.now() - 10*60e3) - 30e3).toISOString().slice(0, 19) + "Z";
-  return '{Solana {DEXTrades(limit: {count: 200}, orderBy: {descending: Block_Time}, where: {Block: {Time: {since: "'+since+'"}}, '+where+'}) '+fields+'}}';
-}
-async function bqPoll(){
-  if (!bqOn() || bqOff || !isLeader || bqBusy || bqLive || tab !== "memes") return; // the stream already delivers each swap
-  bqBusy = true;
-  try {
-    const r = await fetch(BQ, {method:"POST", headers:{"content-type":"application/json", authorization:"Bearer "+S.bqKey}, body:JSON.stringify({query:bqQuery(false)})});
-    const j = await r.json().catch(() => ({}));
-    const rows = j.data && j.data.Solana && j.data.Solana.DEXTrades;
-    if (!r.ok || !rows) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || "HTTP "+r.status);
-    bqFails = 0;
-    await bqIngest(rows);
-  } catch(e){
-    // Three failures in a row (expired token, used-up points) hand the feed back to GeckoTerminal.
-    if (++bqFails >= 3){ bqOff = true; $("save-msg").textContent = "Bitquery's 10-second checks stopped ("+e.message+"). Meme scans use GeckoTerminal unless the Bitquery live stream connects."; updateSolStatus(); }
-  } finally { bqBusy = false; }
-}
-// Live stream (Bitquery plans with streaming): each swap arrives as it happens; while it's up, the 10s checks pause.
-// It reconnects with backoff, and the 10s checks cover any gap (they start from the newest swap seen).
-function bqStream(){
-  if (!bqOn() || !isLeader || bqWs || tab !== "memes" || Date.now() < bqNextTry || !("WebSocket" in window)) return;
-  const sock = new WebSocket("wss://streaming.bitquery.io/graphql?token="+encodeURIComponent(S.bqKey), "graphql-ws");
-  bqWs = sock;
-  sock.onopen = () => sock.send(JSON.stringify({type:"connection_init", payload:{}}));
-  sock.onmessage = ev => {
-    let m; try { m = JSON.parse(ev.data); } catch { return; }
-    if (m.type === "connection_ack"){ sock.send(JSON.stringify({id:"1", type:"start", payload:{query:bqQuery(true)}})); bqLive = true; bqRetry = 0; updateSolStatus(); }
-    else if (m.type === "data"){ const rows = m.payload && m.payload.data && m.payload.data.Solana && m.payload.data.Solana.DEXTrades; if (rows) bqIngest(rows); else sock.close(); }
-    else if (m.type === "error" || m.type === "connection_error" || m.type === "complete") sock.close();
-  };
-  sock.onclose = () => {
-    if (bqWs === sock){ bqWs = null; bqLive = false; bqNextTry = Date.now() + Math.min(300e3, 5e3 * 2 ** bqRetry++); updateSolStatus(); }
-  };
-}
-function bqStopStream(){ if (bqWs){ const s0 = bqWs; bqWs = null; bqLive = false; s0.onclose = null; try { s0.close(); } catch {} } }
-async function bqIngest(rows){
-  const first = !bqSince, now = Date.now(), need = new Set(), cands = [];
-  for (const x of rows){
-    const b = x.Trade.Buy, sl = x.Trade.Sell, buy = !BASE_MINTS.includes(b.Currency.MintAddress), m = buy ? b : sl;
-    const mint = m.Currency.MintAddress, sym = m.Currency.Symbol || "?", t = Date.parse(x.Block.Time);
-    // ponytail: tokenized stocks (SPYx, TSLAx…) dropped by their "x" suffix; a mint list would be exact.
-    if (SKIP_MINTS.has(mint) || /^[A-Z]{1,6}x$/.test(sym) || !t) continue;
-    bqSince = Math.max(bqSince, t);
-    const id = x.Transaction.Signature+":"+mint+":"+(buy ? "b" : "s");
-    if (solTrades.has(id)) continue;
-    const meta = bqMeta.get(mint);
-    if (!meta || (!meta.photon && now - meta.at > 120e3)) need.add(mint); // DexScreener may not list a brand-new coin yet
-    cands.push({x, b, sl, buy, m, mint, sym, t, id});
-  }
-  // Look up each new coin's Photon-tradable pool (and market cap) on DexScreener, 30 tokens per request.
-  const list = [...need];
-  for (let i = 0; i < list.length; i += 30){
-    const part = list.slice(i, i + 30), best = new Map();
-    const d = await fetch(DS+"/tokens/v1/solana/"+part.join(",")).then(x => x.ok ? x.json() : []).catch(() => []);
-    for (const p of [].concat(d)){
-      const mint = p && p.baseToken && p.baseToken.address, liq = +(p.liquidity?.usd) || 0;
-      if (!mint || !PHOTON_DEX.test(p.dexId || "") || (best.get(mint)?.liq || 0) > liq) continue;
-      best.set(mint, {photon:true, pool:p.pairAddress, mcap:+p.marketCap || +p.fdv || 0, liq, created:+p.pairCreatedAt || 0, at:now});
-    }
-    for (const m of part) bqMeta.set(m, best.get(m) || {photon:false, at:now});
-  }
-  // Keep only coins Photon trades: a pool on a Photon exchange, or (not on DexScreener yet) a swap on one.
-  for (const c of cands){
-    const meta = bqMeta.get(c.mint) || {};
-    if (!meta.photon && !PHOTON_PROTO.test(c.x.Trade.Dex?.ProtocolName || "")) continue;
-    const tr = {id:c.id, pool:meta.pool || c.x.Trade.Market.MarketAddress, sym:c.sym, mint:c.mint, t:c.t, kind:c.buy ? "buy" : "sell",
-      usd:+c.m.AmountInUSD || +(c.buy ? c.sl : c.b).AmountInUSD || 0, wallet:c.x.Transaction.Signer || "", tx:c.x.Transaction.Signature,
-      amount:+c.m.Amount || 0, px:+c.m.PriceInUSD || 0, mcap:meta.mcap || 0, liq:meta.liq || 0, created:meta.created || 0, fresh:!first, seen:now};
-    if (solTrades.has(c.id)) continue; // a poll and the stream can both deliver a swap
-    solTrades.set(c.id, tr);
-    if (c.buy && S.alertTh && tr.usd >= S.alertTh && now - c.t < 10*60e3) notifyBuy(tr);
-  }
-  renderSolSoon(); updateSolStatus(); lastScanAt = now;
-}
-function scanProgress(){ let done = 0; for (const a of pools.keys()) if (scannedOnce.has(a)) done++; return done; }
-function updateSolStatus(){
-  if (!isLeader) return;
-  const n = pools.size, done = scanProgress();
-  $("t-pools").textContent = n;
-  $("t-pools-s").textContent = !n ? "finding pools…" : done < n ? done+" scanned so far" : "busiest checked most often";
-  if (bqOn() && tab !== "memes") setStatus("st-sol", "", "Solana: Bitquery paused until you open Meme coins");
-  else if (bqFeeding()) setStatus("st-sol", "live", bqLive ? "Solana: streaming live via Bitquery · every coin" : "Solana: live via Bitquery · every coin, checked every 10s");
-  else if (!gtLimited) setStatus("st-sol", "live", !n ? "Solana: finding pools" : done < n ? "Solana: first pass "+done+"/"+n : "Solana: live · "+n+" pools");
-}
-const saveFeedSoon = debounce(() => {
-  const rows = [...solTrades.values()].sort((a, b) => b.t - a.t).slice(0, 400)
-    .map(t => [t.id, t.pool, t.sym, t.mint, t.t, t.kind, Math.round(t.usd*100)/100, t.wallet, t.tx, t.amount, t.px, Math.round(t.mcap || 0), Math.round(t.liq || 0), t.created || 0]);
-  store.set("feed", {v:1, at:Date.now(), rows});
-  store.set("solStatus", {pools:pools.size, done:scanProgress(), at:Date.now(), lastScanAt});
-  store.set("hot", {at:Date.now(), rows:hotPools().map(p => [p.addr, p.sym, p.v5, p.b5, p.s5, p.pc5, Math.round(p.mcap || 0), Math.round(p.liq || 0), Math.round(p.vol1h || 0), p.mint || ""])});
-}, 3000);
-function loadFeed(markFresh){
-  const now = Date.now();
-  for (const r of readFeedRows()){
-    if (now - r.t > KEEP_MS || solTrades.has(r.id)) continue;
-    solTrades.set(r.id, {...r, fresh:!!markFresh, seen:now});
-  }
-}
-
-// Views: new buys first; biggest volume = hottest coins right now plus the largest swaps.
-const VIEWS = {
-  buys: {win:36e5, keep:t => t.kind === "buy", sort:(a, b) => b.t - a.t, max:150, label:"whale buys · last hour"},
-  big: {win:6*36e5, keep:() => true, sort:(a, b) => b.usd - a.usd, max:60, label:"biggest volume"},
-  all: {win:36e5, keep:() => true, sort:(a, b) => b.t - a.t, max:150, label:"buys and sells · last hour"}
-};
-const inBand = m => S.band === "all" || (m > 0 && m >= BANDS[S.band][0] && m < BANDS[S.band][1]);
-function hotPools(){
-  if (!isLeader){
-    const h = store.get("hot", null);
-    return h && Date.now() - h.at < 120e3 ? h.rows.map(r => ({addr:r[0], sym:r[1], v5:r[2], b5:r[3], s5:r[4], pc5:r[5], mcap:r[6], liq:r[7], vol1h:r[8], mint:r[9] || ""})) : [];
-  }
-  const now = Date.now();
-  return [...pools.values()].filter(p => p.pulseAt && now - p.pulseAt < 120e3 && p.v5 > 0).sort((a, b) => b.v5 - a.v5).slice(0, 20);
-}
-function coinRow(p, seen = seenMap()){
-  return '<li class="'+(p.pc5 >= 0 ? "buy" : "sell")+(p.mint && seen[p.mint] ? " seen" : "")+'"><a class="rowlink" href="'+esc(photonUrl(p.mint || p.addr))+'" target="_blank" rel="noopener" title="Open '+esc(p.sym)+' on Photon" data-mint="'+esc(p.mint || "")+'" data-sym="'+esc(p.sym)+'"><span class="stripe"></span><div>'+
-    '<div class="line1">'+mintBadge(p.mint)+'<span class="sym">'+esc(p.sym)+'</span><span class="kind">'+pct(p.pc5)+' · 5m</span><span class="muted sm">'+(p.b5 || 0)+' buys · '+(p.s5 || 0)+' sells</span>'+seenTags(p.mint, p.sym, seen)+'</div>'+
-    '<div class="line2">'+(p.mint ? '<span class="addr coin" title="Coin address '+esc(p.mint)+'">coin '+esc(short(p.mint))+'</span>' : '')+'<span>MC '+(p.mcap ? usd(p.mcap) : "—")+'</span><span>Liq '+usd(p.liq)+'</span><span>1h vol '+usd(p.vol1h)+'</span><span>Photon ↗</span></div></div>'+
-    '<div><div class="usd">'+usd(p.v5)+'</div><div class="ago">5-min volume</div></div></a></li>';
-}
-function renderHot(){
-  const list = hotPools().filter(p => inBand(p.mcap)).slice(0, 8);
-  const seen = seenMap();
-  $("hot-feed").innerHTML = list.length ? list.map(p => coinRow(p, seen)).join("") : '<li class="empty">Measuring 5-minute volume across all tracked pools…</li>';
-}
-function updateSolMeta(){
-  const at = isLeader ? lastScanAt : ((store.get("solStatus", null) || {}).lastScanAt || 0);
-  $("sol-meta").textContent = solView === "calc" ? "break-even calculator" : "≥ "+usd(S.solTh)+" · "+VIEWS[solView].label+(at ? " · checked "+ago(at) : "");
-}
-function solEmpty(){
-  if (gtLimited) return "GeckoTerminal is rate-limiting this network right now, so new swaps are paused and retrying. Biggest volume still shows live 5-minute volume.";
-  if (isLeader && !pools.size) return "Finding high-volume meme pools…";
-  if (walletFilter) return "No swaps from this wallet in this view.";
-  if (S.band !== "all") return "Nothing in this market-cap range yet.";
-  const what = solView === "buys" ? "whale buys" : "whale swaps";
-  if (isLeader && scanProgress() < pools.size) return "Checking the pools with the most money moving first. New "+what+" over "+usd(S.solTh)+" show up here as they're found.";
-  return "No "+what+" over "+usd(S.solTh)+" in "+(solView === "big" ? "the last 6 hours" : "the last hour")+".";
-}
-function renderSol(){
-  const now = Date.now();
-  for (const [id, t] of solTrades) if (now - t.t > KEEP_MS) solTrades.delete(id);
-  if (solTrades.size > 1500) for (const t of [...solTrades.values()].sort((a, b) => a.t - b.t).slice(0, solTrades.size - 1500)) solTrades.delete(t.id);
-  const all = [...solTrades.values()].filter(t => t.usd >= S.solTh);
-  const V = VIEWS[solView] || VIEWS.buys, calc = solView === "calc";
-  let list = all.filter(t => now - t.t < V.win && V.keep(t) && inBand(t.mcap));
-  if (walletFilter) list = list.filter(t => t.wallet === walletFilter);
-  list.sort(V.sort);
-  // A wallet buying the same coin again is a stronger signal than one buy.
-  // ponytail: 10+ buys in 6 hours is labelled a likely bot; a real bot detector would look at timing and sells too.
-  const reps = new Map();
-  for (const t of all) if (t.kind === "buy" && t.wallet && now - t.t < 6*36e5){ const k = t.wallet+"|"+t.mint; reps.set(k, (reps.get(k) || 0) + 1); }
-  for (const b of $("sol-views").querySelectorAll("button")) b.setAttribute("aria-selected", String(b.dataset.view === solView));
-  $("hot-wrap").hidden = solView !== "big";
-  if (solView === "big") renderHot();
-  $("calc").hidden = !calc; $("sol-feed").hidden = calc; $("mc-chips").hidden = calc; $("sol-filter").hidden = calc || !walletFilter;
-  if (calc) renderCalc();
-  const seenCoins = seenMap();
-  $("sol-feed").innerHTML = list.length
-    ? list.slice(0, V.max).map(t => { const html = solRowHTML({...t, big:t.usd >= S.solTh*10, flash:t.fresh && !t.shown && now - t.seen < 15000, rep:t.kind === "buy" ? reps.get(t.wallet+"|"+t.mint) : 0}, seenCoins); t.shown = true; return html; }).join("")
-    : '<li class="empty">'+esc(solEmpty())+'</li>';
-  updateSolMeta();
-  const hour = all.filter(t => now - t.t < 36e5), six = all.filter(t => now - t.t < 6*36e5);
-  let bv = 0, sv = 0, bn = 0, sn = 0;
-  for (const t of hour){ if (t.kind === "buy"){ bv += t.usd; bn++; } else { sv += t.usd; sn++; } }
-  $("t-buys").textContent = bn; $("t-buys-s").textContent = usd(bv)+" bought";
-  $("t-sells").textContent = sn; $("t-sells-s").textContent = usd(sv)+" sold";
-  const tot = bv + sv || 1;
-  $("flow-b").style.width = (bv/tot*100)+"%"; $("flow-s").style.width = (sv/tot*100)+"%";
-  $("flow-txt").innerHTML = hour.length ? '<span class="pos">'+usd(bv)+' in</span> · <span class="neg">'+usd(sv)+' out</span>' : "—";
-  const big = six.reduce((m, t) => !m || t.usd > m.usd ? t : m, null);
-  $("t-big").textContent = big ? usd(big.usd) : "—";
-  $("t-big-s").textContent = big ? big.kind+" "+big.sym+" · "+ago(big.t) : "no swaps yet";
-  const W = new Map();
-  for (const t of six){
-    if (!t.wallet) continue;
-    const w = W.get(t.wallet) || {wallet:t.wallet, vol:0, net:0, n:0, syms:new Set()};
-    w.vol += t.usd; w.net += t.kind === "buy" ? t.usd : -t.usd; w.n++; w.syms.add(t.sym); W.set(t.wallet, w);
-  }
-  const top = [...W.values()].sort((a, b) => b.vol - a.vol).slice(0, 10);
-  $("wallets").innerHTML = top.length ? top.map((w, i) =>
-    '<li data-w="'+esc(w.wallet)+'" title="Show only this wallet\'s swaps"><span class="rank">'+(i+1)+'</span><span><span class="addr">'+esc(short(w.wallet))+'</span> <span class="muted sm">'+w.n+' swaps · '+esc([...w.syms].slice(0, 2).join(", "))+(w.syms.size > 2 ? "…" : "")+'</span></span><span class="net '+(w.net >= 0 ? "pos" : "neg")+'">'+(w.net >= 0 ? "+" : "")+usd(w.net)+'</span></li>'
-  ).join("") : '<li class="empty">Scanning meme pools…</li>';
-  const fresh = all.filter(t => t.kind === "buy" && now - t.t < 10*60e3).length;
-  $("b-memes").textContent = fresh ? fresh+" new" : "";
-  if (isLeader && solTrades.size) saveFeedSoon();
-}
-$("wallets").addEventListener("click", e => {
-  const li = e.target.closest("li[data-w]"); if (!li) return;
-  walletFilter = li.dataset.w;
-  $("sol-filter").hidden = false;
-  $("sol-filter-addr").textContent = short(walletFilter);
-  $("sol-filter-track").href = walletUrl(walletFilter);
-  renderSol();
-  $("sol-feed").scrollIntoView({behavior:reduce ? "auto" : "smooth", block:"nearest"});
-});
-// Opening a coin marks it viewed: a swap's trade page records it when it opens (and this tab hears
-// about it through the storage event); a hot coin opens straight on Photon, so the click records it.
-$("hot-feed").addEventListener("click", e => {
-  const a = e.target.closest("a[data-mint]"); if (!a || !a.dataset.mint) return;
-  markSeen(a.dataset.mint, a.dataset.sym); setTimeout(renderSol, 50);
-});
-addEventListener("storage", e => { if (e.key === "ws:seen") renderSol(); });
-// ---------- Break-even calculator (Meme coins → Break-even) ----------
-const CALC_DEF = {cap:500, size:100, plan:79, photon:1, pool:0.25, slip:2, tips:1};
-const calcVals = () => ({...CALC_DEF, ...store.get("calc", {})});
-function renderCalc(){
-  const c = calcVals();
-  for (const k in CALC_DEF){ const el = $("c-"+k); if (el && document.activeElement !== el) el.value = c[k]; }
-  // One round trip = a buy and a sell of the trade size, each paying Photon's fee, the pool fee and slippage, plus tips.
-  const rt = c.size * 2 * (c.photon + c.pool + c.slip) / 100 + c.tips;
-  const rows = [1, 5, 10, 20, 40].map(n => { const cost = c.plan + n * rt; return {n, cost, ret:cost / c.cap * 100, per:cost / (n * c.size) * 100}; });
-  const top = Math.max(...rows.map(r => r.ret), 1), p1 = x => x.toFixed(1)+"%";
-  $("calc-out").innerHTML =
-    (c.size > c.cap ? '<p class="calc-note neg">Trade size is bigger than your capital.</p>' : '')+
-    '<p class="calc-note muted">Each round trip costs about $'+rt.toFixed(2)+' ('+p1(rt / c.size * 100)+' of a trade). '+
-    (c.plan ? 'The plan alone is '+p1(c.plan / c.cap * 100)+' of your capital a month.' : 'No plan cost.')+'</p>'+
-    '<div class="calc-wrap"><table class="calc-t"><thead><tr><th>Trades/mo</th><th>Cost/mo</th><th>Needed on capital</th><th>Needed per trade</th><th class="bar-cell"></th></tr></thead><tbody>'+
-    rows.map(r => '<tr><td>'+r.n+'</td><td>$'+r.cost.toFixed(0)+'</td><td>'+p1(r.ret)+'</td><td>'+p1(r.per)+'</td><td class="bar-cell"><div class="calc-bar" style="width:'+Math.min(100, r.ret / top * 100).toFixed(1)+'%"></div></td></tr>').join("")+
-    '</tbody></table></div>';
-}
-$("calc").addEventListener("input", e => {
-  const k = (e.target.id || "").slice(2), v = +e.target.value;
-  if (!(k in CALC_DEF) || e.target.value === "" || !isFinite(v) || v < 0 || ((k === "cap" || k === "size") && v <= 0)) return;
-  store.set("calc", {...calcVals(), [k]:v}); renderCalc();
-});
-$("sol-clear").onclick = () => { walletFilter = null; $("sol-filter").hidden = true; renderSol(); };
-addEventListener("keydown", e => { if (e.key === "Escape" && walletFilter) $("sol-clear").click(); });
-function syncChips(){ for (const b of $("mc-chips").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.band === S.band)); }
-$("mc-chips").addEventListener("click", e => {
-  const b = e.target.closest("button[data-band]"); if (!b) return;
-  S.band = b.dataset.band; store.set("band", S.band); syncChips(); renderSol();
-});
-$("sol-views").addEventListener("click", e => {
-  const b = e.target.closest("button[data-view]"); if (!b) return;
-  solView = b.dataset.view; store.set("solView", solView); renderSol();
-});
 
 // ---------- Stocks: Finnhub live trades, quotes, news, analyst ratings, insider filings ----------
 const FH = "https://finnhub.io/api/v1";
@@ -1865,8 +1047,9 @@ async function fetchKind(s, kind){
 // Queues whatever is stale: all quotes first, then analyst ratings, news, insiders, and company profiles for custom tickers.
 function refreshStocks(){
   if (!S.key || keyBad || !isLeader) return;
+  const extra = catExtra();
   for (const kind of ["quote","rec","news","ins","prof"]){
-    for (const s of S.watch){
+    for (const s of kind === "quote" ? [...S.watch, ...extra] : S.watch){
       if (kind !== "quote" && ETFS.has(s)) continue;
       if (kind === "prof" && MARKET_OF[s]) continue;
       const d = sd(s);
@@ -1876,7 +1059,7 @@ function refreshStocks(){
         d[kind] = v; d[kind+"At"] = Date.now();
         store.set("fh:"+kind+":"+s, {at:d[kind+"At"], v});
         if (kind === "ins" || kind === "quote") renderStocksSoon();
-        renderSignalsSoon();
+        renderSignalsSoon(); renderCatSoon();
       }).catch(e => {
         if (e.message !== "reset") d[kind+"At"] = Date.now() - TTL[kind] + 5*60e3; // try again in 5 minutes
       }).finally(() => d.busy.delete(kind));
@@ -1884,7 +1067,7 @@ function refreshStocks(){
   }
 }
 function loadStockCache(){
-  for (const s of S.watch){
+  for (const s of [...S.watch, ...catExtra()]){
     const d = sd(s);
     for (const k of ["quote","rec","news","ins","prof"]){
       const c = store.get("fh:"+k+":"+s, null);
@@ -2002,18 +1185,17 @@ function renderSignals(){
   ).join("");
 }
 
-// ---------- News: Finnhub market + crypto news and watchlist headlines, ranked by likely market impact ----------
+// ---------- News: Finnhub market news and watchlist headlines, ranked by likely market impact ----------
 const IMPACT = [
   [/\b(fed|fomc|powell|rate (?:cut|hike)s?|interest rates?|cpi|inflation|jobs report|payrolls|recession|tariffs?)\b/i, 3],
-  [/\b(sec|lawsuits?|probe|investigation|bankrupt\w*|default|halt\w*|fraud|hack\w*|exploit\w*|rug ?pull\w*|delist\w*)\b/i, 3],
-  [/\b(earnings|guidance|revenue|downgrades?|upgrades?|price target|merger|acquisitions?|acquires?|buyout|ipo|etf|listing|approv\w+)\b/i, 2],
-  [/\b(surg\w+|soar\w*|plung\w+|crash\w*|tumbl\w+|skyrocket\w*|record high|all-time high|whales?)\b/i, 1]
+  [/\b(sec|lawsuits?|probe|investigation|bankrupt\w*|default|halt\w*|fraud|delist\w*)\b/i, 3],
+  [/\b(earnings|guidance|revenue|downgrades?|upgrades?|price target|merger|acquisitions?|acquires?|buyout|buybacks?|repurchase|stock split|dividend|ipo|approv\w+)\b/i, 2],
+  [/\b(surg\w+|soar\w*|plung\w+|crash\w*|tumbl\w+|skyrocket\w*|record high|all-time high)\b/i, 1]
 ];
-const MEME = /\b(meme ?coins?|memes?|solana|sol|pump\.?fun|bonk|wif|dogwifhat|popcat|pepe|doge|dogecoin|shib\w*|trump coin|raydium|jupiter)\b/i;
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function refreshNews(){
   if (!S.key || keyBad || !isLeader) return;
-  for (const cat of ["general","crypto"]){
+  for (const cat of ["general"]){
     const c = store.get("news:"+cat, null);
     if (c && Date.now() - c.at < 5*60e3) continue;
     store.set("news:"+cat, {at:Date.now(), v:(c && c.v) || []}); // claim the slot so a failure waits 5 minutes too
@@ -2031,20 +1213,13 @@ function scoreNews(x, names){
   for (const [label, re, k] of names) if (re.test(x.h) || re.test(x.rel)){ w += k; tags.push(label); }
   return {...x, tags:[...new Set(tags)].slice(0, 4), score:(1 + w) * 0.5 ** (Math.max(0, Date.now() - x.t) / 216e5), hot:w >= 4};
 }
-function newsItems(view){
+function newsItems(max = 80){
   const names = [];
-  let pool;
-  if (view === "stocks"){
-    pool = [...((store.get("news:general", null) || {}).v || [])];
-    for (const s of S.watch){
-      for (const n of (SD[s] && SD[s].news) || []) pool.push({h:n.h, u:n.u, src:n.src, t:n.t * 1000, rel:s, sum:""});
-      if (s.length > 1) names.push([s, new RegExp("\\b" + reEsc(s) + "\\b"), 3]); // one-letter tickers (F, V) match too much; their names still count
-      const nm = NAMES[s]; if (nm && nm.length > 3 && nm !== "Strategy") names.push([s, new RegExp("\\b" + reEsc(nm) + "\\b", "i"), 3]);
-    }
-  } else {
-    pool = [...((store.get("news:crypto", null) || {}).v || [])];
-    names.push(["meme", MEME, 4]);
-    for (const p of hotPools()) if (p.sym && p.sym.length >= 3) names.push([p.sym, new RegExp("(^|[^A-Za-z0-9])\\$?" + reEsc(p.sym) + "\\b"), 3]);
+  const pool = [...((store.get("news:general", null) || {}).v || [])];
+  for (const s of S.watch){
+    for (const n of (SD[s] && SD[s].news) || []) pool.push({h:n.h, u:n.u, src:n.src, t:n.t * 1000, rel:s, sum:""});
+    if (s.length > 1) names.push([s, new RegExp("\\b" + reEsc(s) + "\\b"), 3]); // one-letter tickers (F, V) match too much; their names still count
+    const nm = NAMES[s]; if (nm && nm.length > 3 && nm !== "Strategy") names.push([s, new RegExp("\\b" + reEsc(nm) + "\\b", "i"), 3]);
   }
   const seen = new Set(), out = [];
   for (const x of pool){
@@ -2052,14 +1227,14 @@ function newsItems(view){
     if (!k || !/^https?:\/\//.test(x.u || "") || seen.has(k) || Date.now() - x.t > 3*864e5) continue;
     seen.add(k); out.push(scoreNews(x, names));
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, 80);
+  return out.sort((a, b) => b.score - a.score).slice(0, max);
 }
 function renderNews(){
   const has = !!S.key;
-  for (const b of $("news-views").querySelectorAll("button")) b.setAttribute("aria-selected", String(b.dataset.view === newsView));
+  for (const b of $("news-views").querySelectorAll("button")) b.setAttribute("aria-selected", "true");
   $("news-setup").hidden = has; $("news-feed").hidden = !has;
   if (!has){ $("news-meta").textContent = "needs a Finnhub key"; return; }
-  const list = newsItems(newsView), c = store.get(newsView === "stocks" ? "news:general" : "news:crypto", null);
+  const list = newsItems(), c = store.get("news:general", null);
   $("news-meta").textContent = "most important first" + (c && c.v.length ? " · checked " + ago(c.at) : "");
   $("news-feed").innerHTML = list.length ? list.map(x =>
     '<li class="'+(x.hot ? "hot" : "")+'"><a class="rowlink" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><span class="stripe"></span><div>'+
@@ -2068,79 +1243,183 @@ function renderNews(){
     '<div><div class="ago" data-t="'+x.t+'">'+ago(x.t)+'</div></div></a></li>'
   ).join("") : '<li class="empty">Loading headlines…</li>';
 }
-$("news-views").addEventListener("click", e => {
-  const b = e.target.closest("button[data-view]"); if (!b) return;
-  newsView = b.dataset.view; store.set("newsView", newsView); renderNews();
-});
 $("news-add-key").onclick = () => { showTab("stocks"); $("key-inline").focus(); };
 
-// ---------- settings ----------
-function fillSettings(){
-  $("sol-th").value = S.solTh; $("alert-th").value = S.alertTh || ""; $("min-vol").value = S.minVol; $("stk-th").value = S.stkTh;
-  $("watch").value = S.watch.join(", "); $("key").value = S.key; $("cg-key").value = S.cgKey; $("bq-key").value = S.bqKey;
+// ---------- Catalysts: company events in the news, the earnings calendar, and a breakout screen ----------
+const CATS = [
+  ["Earnings", /\b(earnings|quarterly results|q[1-4] (?:results|revenue|profit|sales)|eps|(?:beats?|miss(?:es|ed)?|tops?|topped) (?:estimates|expectations|forecasts?))\b/i],
+  ["Guidance", /\b(guidance|outlook|raises? (?:its )?forecast|cuts? (?:its )?forecast)\b/i],
+  ["Buyback", /\b(buy-?backs?|share repurchases?|repurchase (?:program|plan|authori[sz]ation))\b/i],
+  ["Split", /\b(stock split|reverse split|\d+-for-\d+ (?:stock )?split)\b/i],
+  ["Dividend", /\bdividends?\b/i],
+  ["M&A", /\b(merger|merge with|acquisitions?|acquires?|to acquire|buyout|takeover|tender offer)\b/i],
+  ["Analyst", /\b(upgrades?|upgraded|downgrades?|downgraded|price targets?|initiates? coverage)\b/i],
+  ["FDA", /\b(fda|clinical trial|phase (?:1|2|3|i|ii|iii)\b)/i],
+  ["Offering", /\b(public offering|stock offering|private placement|convertible notes?|dilut\w+)\b/i],
+  ["Contract", /\b(awarded|wins? (?:a |an )?(?:\$[\d.]+\w* )?(?:contract|deal)|partnership with)\b/i]
+];
+// Press releases name the listing in the headline: "(NASDAQ: ABCD)". Cashtags too.
+const LISTED = /\((?:NASDAQ|NYSE(?: American)?|AMEX|NYSEARCA)\s*:\s*([A-Z][A-Z.]{0,5})\)|\$([A-Z]{1,5})\b/g;
+let earnScope = store.get("earnScope", "watch");
+function catItems(){
+  const out = [];
+  for (const x of newsItems(300)){
+    const text = x.h + " " + x.sum, cats = CATS.filter(c => c[1].test(text)).map(c => c[0]);
+    if (!cats.length) continue;
+    const syms = new Set(String(x.rel || "").split(",").map(t => t.trim()).filter(t => /^[A-Z][A-Z.]{0,5}$/.test(t)));
+    for (const m of x.h.matchAll(LISTED)) syms.add(m[1] || m[2]);
+    for (const s of S.watch) if (x.tags.includes(s)) syms.add(s);
+    out.push({...x, cats, syms:[...syms].slice(0, 4), tone:tone(x.h)});
+  }
+  return out.sort((a, b) => b.t - a.t);
 }
+// Tickers in recent catalyst news that aren't on the watchlist, so the screen can price them too.
+// ponytail: capped at 12 to stay inside Finnhub's free 60 calls a minute alongside the watchlist.
+function catExtra(){
+  const n = new Map();
+  for (const x of catItems()) if (Date.now() - x.t < 48*36e5) for (const s of x.syms) if (!S.watch.includes(s)) n.set(s, (n.get(s) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0]);
+}
+function refreshEarnings(){
+  if (!S.key || keyBad || !isLeader) return;
+  const c = store.get("earn", null);
+  if (c && Date.now() - c.at < 30*60e3) return;
+  store.set("earn", {at:Date.now(), v:(c && c.v) || []}); // claim the slot so a failure waits too
+  fh("/calendar/earnings?from="+isoDay(3)+"&to="+isoDay(-14)).then(r => {
+    const v = ((r && r.earningsCalendar) || [])
+      .filter(x => S.watch.includes(x.symbol) || (x.revenueEstimate || 0) >= 1e8)
+      .map(x => ({s:x.symbol, d:x.date, h:x.hour, eps:x.epsEstimate, act:x.epsActual, rev:x.revenueEstimate}));
+    store.set("earn", {at:Date.now(), v:v.slice(0, 1500)});
+    renderCatSoon();
+  }).catch(() => {});
+}
+const HOUR = {bmo:"before open", amc:"after close", dmh:"during hours"};
+function earnWhen(e){
+  const days = Math.round((Date.parse(e.d) - Date.parse(nyDay())) / 864e5);
+  return days === 0 ? "today" : days === 1 ? "tomorrow" : days < 0 ? -days+"d ago" : "in "+days+"d";
+}
+function earnings(){ return (store.get("earn", null) || {}).v || []; }
+function breakouts(){
+  const B = new Map(), get = s => B.get(s) || B.set(s, {s, score:0, why:[], cats:new Set(), top:null}).get(s);
+  for (const x of catItems()){
+    if (Date.now() - x.t > 48*36e5) continue;
+    for (const s of x.syms){ const b = get(s); x.cats.forEach(c => b.cats.add(c)); b.score += 1 + (x.tone || 0); b.top = b.top || x; }
+  }
+  const F = flowToday(), today = nyDay(), soon = isoDay(-7), up = {};
+  for (const e of earnings()) if (e.d >= today && e.d <= soon && !up[e.s]) up[e.s] = e;
+  for (const s of new Set([...S.watch, ...B.keys()])){
+    if (ETFS.has(s)) continue;
+    const q = SD[s] && SD[s].quote, px = lastPx[s] || (q && q.c), dp = px && q && q.pc ? (px / q.pc - 1) * 100 : null;
+    const f = F[s], buys = ((SD[s] && SD[s].ins) || []).filter(x => x.c === "P" && (x.d || "") >= isoDay(30)).length;
+    if (!B.has(s) && !(dp != null && Math.abs(dp) >= 3) && !up[s] && !buys) continue;
+    const b = get(s);
+    if (dp != null){ b.dp = dp; b.px = px; b.score += clamp(dp / 3, -2, 2); if (Math.abs(dp) >= 3) b.why.push((dp > 0 ? "up " : "down ")+pct(Math.abs(dp), 1)+" today"); }
+    if (f && f.up + f.down){ const v = (f.up - f.down) / (f.up + f.down); b.score += v; if (Math.abs(v) > 0.3) b.why.push(v > 0 ? "block buying" : "block selling"); }
+    if (buys){ b.score += 1; b.why.push("insider buying"); }
+    if (up[s]){ b.earn = up[s]; b.score += 0.5; b.why.push("earnings "+earnWhen(up[s])+(up[s].h && HOUR[up[s].h] ? " "+HOUR[up[s].h] : "")); }
+  }
+  return [...B.values()].sort((a, b) => b.score - a.score);
+}
+function tkMove(s){
+  const q = SD[s] && SD[s].quote, px = lastPx[s] || (q && q.c);
+  return px && q && q.pc ? ' <b class="'+(px >= q.pc ? "pos" : "neg")+'">'+pct((px / q.pc - 1) * 100, 1)+'</b>' : "";
+}
+const CAT_FINE = {
+  breakout:"Stocks with something happening: catalyst headlines in the last 48 hours (bullish or bearish by headline tone), big moves today (3% or more), block buying or selling, insider buying in the last 30 days, and earnings in the next 7 days. Highest score first. Earnings week is when options premiums are usually highest and drop right after the report. A screen of public data, not a recommendation.",
+  news:"Headlines from Finnhub's market news and your watchlist's company news over the last 3 days, tagged by event type with simple keyword matching, newest first. Tickers come from the story, press-release listings like (NASDAQ: ABCD), and your watchlist. Not financial advice.",
+  earnings:"Finnhub's earnings calendar: reports from the last 3 days with the EPS surprise, and the next 14 days with the time of day. \"All companies\" shows those with at least $100M in expected quarterly revenue. Not financial advice."
+};
+function renderCat(){
+  const has = !!S.key;
+  for (const b of $("cat-views").querySelectorAll("button")) b.setAttribute("aria-selected", String(b.dataset.view === catView));
+  $("cat-setup").hidden = has; $("cat-feed").hidden = !has; $("cat-fine").textContent = CAT_FINE[catView];
+  if (!has){ $("cat-meta").textContent = "needs a Finnhub key"; $("cat-chips").hidden = true; return; }
+  const items = catItems(), now = Date.now();
+  const fresh = items.filter(x => now - x.t < 2*36e5).length;
+  $("b-cat").textContent = fresh ? fresh+" new" : "";
+  const chips = catView === "news" ? [["all","All"], ...CATS.map(c => [c[0], c[0]])] : catView === "earnings" ? [["watch","Your watchlist"],["all","All companies"]] : [];
+  const sel = catView === "news" ? catType : earnScope;
+  $("cat-chips").hidden = !chips.length;
+  $("cat-chips").innerHTML = chips.map(([v, l]) => '<button class="chipbtn" type="button" data-v="'+esc(v)+'" aria-pressed="'+(v === sel)+'">'+esc(l)+'</button>').join("");
+  const f = $("cat-feed");
+  if (catView === "news"){
+    const list = items.filter(x => catType === "all" || x.cats.includes(catType)).slice(0, 150);
+    $("cat-meta").textContent = items.length+" catalyst headlines · 3 days";
+    f.innerHTML = list.length ? list.map(x =>
+      '<li class="'+(x.tone > 0 ? "up" : x.tone < 0 ? "down" : "flat")+'"><a class="rowlink" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><span class="stripe"></span><div>'+
+      '<div class="line1"><span class="sym">'+esc(x.h)+'</span></div>'+
+      '<div class="line2">'+x.cats.map(c => '<span class="kind">'+esc(c)+'</span>').join("")+x.syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'<span>'+esc(x.src || "")+'</span></div></div>'+
+      '<div><div class="ago" data-t="'+x.t+'">'+ago(x.t)+'</div></div></a></li>'
+    ).join("") : '<li class="empty">'+(items.length ? "No "+esc(catType)+" headlines in the last 3 days." : "Loading headlines…")+'</li>';
+    return;
+  }
+  if (catView === "earnings"){
+    const c = store.get("earn", null), today = nyDay();
+    const list = earnings().filter(e => earnScope === "all" || S.watch.includes(e.s))
+      .sort((a, b) => (a.d < today) - (b.d < today) || (a.d < today ? b.d.localeCompare(a.d) : a.d.localeCompare(b.d)) || (b.rev || 0) - (a.rev || 0)).slice(0, 200);
+    $("cat-meta").textContent = "upcoming first, then reported" + (c && c.v.length ? " · checked " + ago(c.at) : "");
+    f.innerHTML = list.length ? list.map(e => {
+      const done = e.act != null, surp = done && e.eps ? (e.act - e.eps) / Math.abs(e.eps) * 100 : null;
+      return '<li class="'+(surp == null ? "flat" : surp >= 0 ? "up" : "down")+'"><a class="rowlink" href="'+rh(e.s)+'" target="_blank" rel="noopener" title="Open '+esc(e.s)+' on Robinhood"><span class="stripe"></span><div>'+
+        '<div class="line1"><span class="sym">'+esc(e.s)+'</span><span class="kind">'+esc(done ? "reported" : HOUR[e.h] || "date set")+'</span>'+(S.watch.includes(e.s) ? '<span class="tag">watchlist</span>' : '')+tkMove(e.s)+'</div>'+
+        '<div class="line2"><span>'+esc(nameOf(e.s))+'</span>'+(e.eps != null ? '<span>EPS est '+e.eps.toFixed(2)+'</span>' : '')+(done ? '<span>actual '+e.act.toFixed(2)+(surp != null ? ' ('+pct(surp, 1)+')' : '')+'</span>' : '')+(e.rev ? '<span>rev est '+usd(e.rev)+'</span>' : '')+'</div></div>'+
+        '<div><div class="usd">'+esc(e.d.slice(5).replace("-", "/"))+'</div><div class="ago">'+earnWhen(e)+'</div></div></a></li>';
+    }).join("") : '<li class="empty">'+(c ? (earnScope === "watch" ? "No watchlist earnings in this window. Try All companies." : "No earnings found.") : "Loading the earnings calendar…")+'</li>';
+    return;
+  }
+  const list = breakouts().slice(0, 60);
+  $("cat-meta").textContent = "most to watch first · "+marketState().toLowerCase();
+  f.innerHTML = list.length ? list.map(b =>
+    '<li class="'+(b.score >= 0 ? "up" : "down")+'"><a class="rowlink" href="'+rh(b.s)+'" target="_blank" rel="noopener" title="Open '+esc(b.s)+' on Robinhood"><span class="stripe"></span><div>'+
+    '<div class="line1"><span class="sym">'+esc(b.s)+'</span>'+[...b.cats].map(c => '<span class="kind">'+esc(c)+'</span>').join("")+'<span class="muted sm">'+esc(nameOf(b.s))+'</span></div>'+
+    '<div class="line2">'+b.why.map(w => '<span class="tag">'+esc(w)+'</span>').join("")+(b.top ? '<span>'+esc(b.top.h.slice(0, 110))+'</span>' : '')+'</div></div>'+
+    '<div><div class="usd">'+(b.dp != null ? pct(b.dp, 1) : "—")+'</div><div class="ago">'+(b.px ? "$"+(+b.px).toFixed(2) : "today")+'</div></div></a></li>'
+  ).join("") : '<li class="empty">Loading news, prices and the earnings calendar…</li>';
+}
+$("cat-views").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]"); if (!b) return;
+  catView = b.dataset.view; store.set("catView", catView); renderCat();
+});
+$("cat-chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  if (catView === "news"){ catType = b.dataset.v; store.set("catType", catType); } else { earnScope = b.dataset.v; store.set("earnScope", earnScope); }
+  renderCat();
+});
+$("cat-add-key").onclick = () => { showTab("stocks"); $("key-inline").focus(); };
+
+// ---------- settings ----------
+function fillSettings(){ $("stk-th").value = S.stkTh; $("watch").value = S.watch.join(", "); $("key").value = S.key; }
 function saveKey(k){
   S.key = k.trim(); store.set("key", S.key);
-  resetFinnhub(); fillSettings(); loadStockCache(); connectStocks(); refreshStocks();
-  renderStocks(); renderSignals();
+  resetFinnhub(); fillSettings(); loadStockCache(); connectStocks(); refreshStocks(); refreshNews(); refreshEarnings();
+  renderCat(); renderStocks(); renderSignals();
 }
 $("key-save-inline").onclick = () => saveKey($("key-inline").value);
 $("key-inline").addEventListener("keydown", e => { if (e.key === "Enter") saveKey($("key-inline").value); });
 $("key-clear").onclick = () => { $("key").value = ""; saveKey(""); };
 $("sig-add-key").onclick = () => { showTab("stocks"); $("key-inline").focus(); };
 $("save").onclick = () => {
-  const old = {solTh:S.solTh, minVol:S.minVol, key:S.key, watch:S.watch.join()};
-  S.solTh = Math.max(1, +$("sol-th").value || 2500);
-  S.alertTh = Math.max(0, +$("alert-th").value || 0);
-  if (S.alertTh && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
-  S.minVol = Math.max(10000, +$("min-vol").value || 100000);
+  const old = {key:S.key, watch:S.watch.join()};
   S.stkTh = Math.max(50000, +$("stk-th").value || 1000000);
   S.watch = [...new Set($("watch").value.split(/[\s,]+/).map(s => s.trim().toUpperCase()).filter(s => /^[A-Z][A-Z.\-]{0,9}$/.test(s)))].slice(0, 50);
   if (!S.watch.length) S.watch = DEFAULT_WATCH.slice();
   S.key = $("key").value.trim();
-  const cgNew = $("cg-key").value.trim();
-  if (cgNew !== S.cgKey){ S.cgKey = cgNew; cgOff = false; cgPlan = "demo"; store.set("cgPlan", cgPlan); gGap = gapMin(); }
-  const bqNew = $("bq-key").value.trim();
-  if (bqNew !== S.bqKey){ S.bqKey = bqNew; bqOff = false; bqFails = 0; bqSince = 0; bqRetry = 0; bqNextTry = 0; bqStopStream(); bqStream(); bqPoll(); }
-  else if (S.solTh !== old.solTh && bqWs){ bqStopStream(); bqNextTry = 0; bqStream(); } // resubscribe with the new whale size
-  for (const k of ["solTh","alertTh","minVol","stkTh","watch","key","cgKey","bqKey"]) store.set(k, S[k]);
+  for (const k of ["stkTh","watch","key"]) store.set(k, S[k]);
   fillSettings();
-  if (S.solTh < old.solTh){ for (const p of pools.values()) p.lastScan = 0; scannedOnce.clear(); }
-  if (S.minVol !== old.minVol){ for (const p of [...pools.values()]) if (!p.pinned && !qualifies(p)) pools.delete(p.addr); discoverGT(); discoverDexScreener(); }
   if (S.key !== old.key) resetFinnhub();
-  if (S.watch.join() !== old.watch || S.key !== old.key){ loadStockCache(); connectStocks(); refreshStocks(); }
-  renderSol(); renderStocks(); renderSignals(); updateSolStatus();
-  $("save-msg").textContent = S.alertTh && "Notification" in window && Notification.permission === "denied" ? "Saved, but this browser is blocking notifications for this site." : "Saved.";
-};
-$("sol-th-edit").onclick = e => { e.preventDefault(); $("settings").open = true; $("sol-th").focus(); $("sol-th").select(); };
-$("sol-th").addEventListener("keydown", e => { if (e.key === "Enter") $("save").click(); });
-function seenCount(){ const n = Object.keys(seenMap()).length; $("seen-count").textContent = n ? n+" coin"+(n === 1 ? "" : "s")+" marked viewed" : "None yet"; }
-seenCount();
-$("settings").addEventListener("toggle", seenCount);
-$("seen-clear").onclick = () => { if (!confirm("Clear the list of meme coins you've viewed?")) return; store.del("seen"); seenCount(); renderSol(); };
-$("extra-add").onclick = async () => {
-  const m = $("extra").value.trim(); if (!m) return;
-  $("extra-msg").textContent = "Looking up…";
-  if (await addTokenPool(m, false)){ if (!S.extra.includes(m)){ S.extra.push(m); store.set("extra", S.extra); } $("extra").value = ""; }
+  if (S.watch.join() !== old.watch || S.key !== old.key){ store.del("earn"); loadStockCache(); connectStocks(); refreshStocks(); refreshEarnings(); }
+  renderCat(); renderStocks(); renderSignals();
+  $("save-msg").textContent = "Saved.";
 };
 
 // ---------- start, and hand off between tabs ----------
 function followerSync(){
-  loadFeed(true); loadBlocks(); loadStockCache();
-  const st = store.get("solStatus", null);
-  if (st){ $("t-pools").textContent = st.pools; $("t-pools-s").textContent = "scanned by your other tab"; }
-  setStatus("st-sol", "live", "Solana: mirroring your other Whale Sonar tab");
+  loadBlocks(); loadStockCache();
   setStatus("st-stk", S.key ? "live" : "", S.key ? "Stocks: mirroring your other tab" : "Stocks: add a Finnhub key");
-  renderSol(); renderStocks(); renderSignals(); if (tab === "news") renderNews();
+  renderCat(); renderStocks(); renderSignals(); if (tab === "news") renderNews();
 }
-function startLeader(){
-  loadBlocks(); connectStocks();
-  discoverDexScreener().then(pulse);
-  if (!pools.size) discoverGT();
-  if (!scanning) scanLoop();
-  refreshStocks(); refreshNews(); bqStream(); bqPoll(); updateSolStatus();
-}
-function stopLeader(){ if (ws){ ws.onclose = null; try{ ws.close(); }catch{} ws = null; } clearTimeout(wsTimer); bqStopStream(); }
+function startLeader(){ loadBlocks(); connectStocks(); refreshStocks(); refreshNews(); refreshEarnings(); }
+function stopLeader(){ if (ws){ ws.onclose = null; try{ ws.close(); }catch{} ws = null; } clearTimeout(wsTimer); }
 function heartbeat(){
   const was = isLeader;
   isLeader = claimLeader();
@@ -2151,22 +1430,17 @@ function heartbeat(){
 setInterval(heartbeat, 5000);
 addEventListener("visibilitychange", heartbeat);
 
-fillSettings(); syncChips();
+fillSettings();
 $("st-mkt").textContent = marketState();
-loadFeed(false); loadBlocks(); loadStockCache();
+loadBlocks(); loadStockCache();
 showTab(tab);
-renderSol(); renderStocks(); renderSignals();
+renderStocks(); renderSignals();
 if (isLeader) startLeader(); else followerSync();
-setInterval(() => { if (isLeader) discoverGT(); }, 5*60e3);
-setInterval(() => { if (isLeader) discoverDexScreener().then(pulse); }, 2*60e3);
-setInterval(() => { if (isLeader) pulse(); }, 15e3);
-setInterval(() => { if (isLeader){ bqStream(); bqPoll(); } }, 10e3);
-setInterval(() => { if (isLeader){ refreshStocks(); refreshNews(); } }, 20e3);
-setInterval(renderSignals, 30e3);
+setInterval(() => { if (isLeader){ refreshStocks(); refreshNews(); refreshEarnings(); } }, 20e3);
+setInterval(() => { renderSignals(); if (tab === "cat") renderCat(); }, 30e3);
 setInterval(() => {
   for (const el of document.querySelectorAll(".ago[data-t]")) el.textContent = ago(+el.dataset.t);
   $("st-mkt").textContent = marketState();
-  updateSolMeta();
 }, 5e3);
 })();
 </script>
