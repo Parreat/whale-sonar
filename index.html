@@ -1274,7 +1274,8 @@ async function refreshWeb(){
   for (const url of [LIVE_NEWS, WEB_NEWS+"?t="+Math.floor(Date.now() / 60e3)]){
     try {
       const j = await (await fetch(url)).json();
-      if (Array.isArray(j.items) && j.items.length && (j.at || 0) >= webAt){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon(); }
+      if (Array.isArray(j.items) && j.items.length && (j.at || 0) >= webAt){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon();
+        if ($("stock").open && curStock) $("st-news").innerHTML = stockNewsHTML(curStock); }
       return;
     } catch {}
   }
@@ -1584,21 +1585,23 @@ function stockNews(s){
   return newsItems(3000, [...ALL_CATS, "social"]).filter(x => x.tags.includes(s) || (x.syms || []).includes(s) || (s.length > 1 && re.test(x.h)))
     .sort((a, b) => b.t - a.t).slice(0, 25);
 }
+let curStock = "";
+const stockNewsHTML = s => { const news = stockNews(s); return news.length ? news.map(x =>
+  '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+esc(x.cat === "social" ? "@"+x.who+": "+x.h : x.h)+'</a><span class="faint"> '+esc(x.cat === "social" ? (x.sent || "Stocktwits") : x.src || "")+' · '+ago(x.t)+'</span></li>').join("") : '<li class="muted">'+(webNews.length ? "No recent stories in the feed." : "Loading the news feed…")+'</li>'; };
 function openStock(raw){
   const s = String(raw || "").toUpperCase().replace(/[^A-Z0-9.\-]/g, "").slice(0, 10);
   if (!s) return;
   const d = $("stock"), dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
   const q = SD[s] && SD[s].quote, px = lastPx[s] || (q && q.c), dp = px && q && q.pc ? (px / q.pc - 1) * 100 : null;
   const e = earnings().find(x => x.s === s && x.d >= nyDay());
-  const news = stockNews(s);
+  curStock = s;
   $("stock-title").innerHTML = '<span class="mono">'+esc(s)+'</span> <span class="muted" id="st-name">'+esc(NAMES[s] || "")+'</span>';
   $("stock-body").innerHTML =
     '<div class="sthead"><img id="st-logo" alt="" hidden><div class="stpx"><span class="mono big2" id="st-px">'+(px ? "$"+(+px).toFixed(2) : "")+'</span> <b class="'+(dp == null ? "" : dp >= 0 ? "pos" : "neg")+'" id="st-dp">'+(dp == null ? "" : pct(dp, 2)+" today")+'</b></div>'+
     '<div class="stlinks">'+LINKS(s).map(([l, u]) => '<a class="btn'+(l === "Robinhood" ? " primary" : "")+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>').join("")+'</div></div>'+
     '<div class="stchart"><iframe title="'+esc(s)+' chart" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(s)+'&interval=D&theme='+(dark ? "dark" : "light")+'&style=1&locale=en&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&withdateranges=1"></iframe></div>'+
     '<div class="stgrid"><section><h3>About</h3><p class="stabout" id="st-about">Loading…</p><div class="kv2" id="st-stats"></div></section>'+
-    '<section><h3>Latest on '+esc(s)+'</h3><ul class="stnews" id="st-news">'+(news.length ? news.map(x =>
-      '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+esc(x.cat === "social" ? "@"+x.who+": "+x.h : x.h)+'</a><span class="faint"> '+esc(x.cat === "social" ? (x.sent || "Stocktwits") : x.src || "")+' · '+ago(x.t)+'</span></li>').join("") : '<li class="muted">No recent stories in the feed yet.</li>')+'</ul></section></div>';
+    '<section><h3>Latest on '+esc(s)+'</h3><ul class="stnews" id="st-news">'+stockNewsHTML(s)+'</ul></section></div>';
   if (!d.open) d.showModal();
   try { history.replaceState(null, "", "#stock="+s); } catch {}
   const stats = [];
