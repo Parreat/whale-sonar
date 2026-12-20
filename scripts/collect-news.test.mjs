@@ -1,6 +1,17 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parse} from "./collect-news.mjs";
+import {parse, twits} from "./collect-news.mjs";
+
+test("turns Stocktwits posts into feed items and drops crypto-only posts", () => {
+  const msg = (id, syms) => ({id, body:"  $NVDA  breaking out ", created_at:"2026-12-19T15:00:00Z", user:{username:"trader1", avatar_url:"https://a.example/x.png"},
+    symbols:syms.map(symbol => ({symbol})), entities:{sentiment:{basic:"Bullish"}}});
+  const a = twits({messages:[msg(1, ["NVDA", "BTC.X"]), msg(2, ["BTC.X"])]});
+  assert.equal(a.length, 1);
+  assert.deepEqual(a[0].syms, ["NVDA"]);
+  assert.equal(a[0].h, "$NVDA breaking out");
+  assert.equal(a[0].u, "https://stocktwits.com/trader1/message/1");
+  assert.equal(a[0].sent, "Bullish");
+});
 
 test("reads RSS items, credits Google News outlets and keeps https images", () => {
   const xml = `<rss><channel>

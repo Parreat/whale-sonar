@@ -59,6 +59,25 @@ export function parse(xml, src, cat){
   }).filter(x => x.h && /^https?:\/\//.test(x.u) && x.t);
 }
 
+// Trader posts from Stocktwits' public streams: what's trending plus the most-watched tickers.
+// Crypto-only posts (symbols ending in .X) are dropped; this is a stock site.
+const TWITS = ["trending", "symbol/SPY", "symbol/QQQ", "symbol/NVDA", "symbol/TSLA", "symbol/AAPL", "symbol/AMD"];
+export function twits(j){
+  return (j.messages || []).map(m => {
+    const syms = (m.symbols || []).map(s => s.symbol).filter(s => !s.endsWith(".X"));
+    return {h:String(m.body || "").replace(/\s+/g, " ").trim().slice(0, 280), u:`https://stocktwits.com/${m.user?.username}/message/${m.id}`,
+      src:"Stocktwits", who:m.user?.username || "", av:/^https:\/\//.test(m.user?.avatar_url || "") ? m.user.avatar_url : "",
+      t:Date.parse(m.created_at), sum:"", img:"", cat:"social", syms:syms.slice(0, 5), sent:m.entities?.sentiment?.basic || ""};
+  }).filter(x => x.h && x.who && x.t && x.syms.length);
+}
+async function readTwits(path){
+  try {
+    const r = await fetch(`https://api.stocktwits.com/api/2/streams/${path}.json`, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(15000)});
+    if (!r.ok) throw new Error("HTTP "+r.status);
+    return twits(await r.json());
+  } catch (e) { console.log("skipped Stocktwits", path, e.message); return []; }
+}
+
 async function read([src, url, cat]){
   try {
     const r = await fetch(url, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(15000)});
@@ -68,7 +87,7 @@ async function read([src, url, cat]){
 }
 
 if (import.meta.url === `file://${process.argv[1]}`){
-  const all = (await Promise.all(FEEDS.map(read))).flat();
+  const all = (await Promise.all([...FEEDS.map(read), ...TWITS.map(readTwits)])).flat();
   const seen = new Set(), items = [];
   for (const x of all.sort((a, b) => b.t - a.t)){
     const k = x.h.toLowerCase().replace(/\W+/g, " ").trim();
@@ -76,6 +95,8 @@ if (import.meta.url === `file://${process.argv[1]}`){
     seen.add(k); items.push(x);
   }
   mkdirSync("out", {recursive:true});
-  writeFileSync("out/news.json", JSON.stringify({at:Date.now(), items:items.slice(0, 800)}));
+  // Keep up to 800 articles and 150 posts so the chatter doesn't crowd out the news.
+  const posts = items.filter(x => x.cat === "social").slice(0, 150), news = items.filter(x => x.cat !== "social").slice(0, 800);
+  writeFileSync("out/news.json", JSON.stringify({at:Date.now(), items:[...news, ...posts].sort((a, b) => b.t - a.t)}));
   console.log(items.length, "stories from", new Set(items.map(x => x.src)).size, "outlets");
 }
