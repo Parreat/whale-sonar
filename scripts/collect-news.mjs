@@ -72,7 +72,7 @@ export function twits(j){
 }
 async function readTwits(path){
   try {
-    const r = await fetch(`https://api.stocktwits.com/api/2/streams/${path}.json`, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(15000)});
+    const r = await fetch(`https://api.stocktwits.com/api/2/streams/${path}.json`, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(7000)});
     if (!r.ok) throw new Error("HTTP "+r.status);
     return twits(await r.json());
   } catch (e) { console.log("skipped Stocktwits", path, e.message); return []; }
@@ -80,13 +80,15 @@ async function readTwits(path){
 
 async function read([src, url, cat]){
   try {
-    const r = await fetch(url, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(15000)});
+    const r = await fetch(url, {headers:{"user-agent":"Mozilla/5.0 (WhaleSonar news collector)"}, signal:AbortSignal.timeout(7000)});
     if (!r.ok) throw new Error("HTTP "+r.status);
     return parse(await r.text(), src, cat);
   } catch (e) { console.log("skipped", src, url.slice(0, 80), e.message); return []; }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`){
+// Fetches every feed in parallel and returns {at, items}: up to 800 articles and 150 posts, newest first.
+// Used by the GitHub Action below and by api/news.js on Vercel.
+export async function collect(){
   const all = (await Promise.all([...FEEDS.map(read), ...TWITS.map(readTwits)])).flat();
   const seen = new Set(), items = [];
   for (const x of all.sort((a, b) => b.t - a.t)){
@@ -94,9 +96,14 @@ if (import.meta.url === `file://${process.argv[1]}`){
     if (seen.has(k) || Date.now() - x.t > 2*864e5 || x.t > Date.now() + 36e5) continue;
     seen.add(k); items.push(x);
   }
-  mkdirSync("out", {recursive:true});
-  // Keep up to 800 articles and 150 posts so the chatter doesn't crowd out the news.
+  // Cap the posts so the chatter doesn't crowd out the news.
   const posts = items.filter(x => x.cat === "social").slice(0, 150), news = items.filter(x => x.cat !== "social").slice(0, 800);
-  writeFileSync("out/news.json", JSON.stringify({at:Date.now(), items:[...news, ...posts].sort((a, b) => b.t - a.t)}));
-  console.log(items.length, "stories from", new Set(items.map(x => x.src)).size, "outlets");
+  return {at:Date.now(), items:[...news, ...posts].sort((a, b) => b.t - a.t)};
+}
+
+if (import.meta.url === `file://${process.argv[1]}`){
+  const data = await collect();
+  mkdirSync("out", {recursive:true});
+  writeFileSync("out/news.json", JSON.stringify(data));
+  console.log(data.items.length, "stories from", new Set(data.items.map(x => x.src)).size, "outlets");
 }
