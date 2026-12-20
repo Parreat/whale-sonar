@@ -170,6 +170,27 @@ input[type=text],input[type=password],input[type=number]{background:var(--surfac
 .newpill{position:sticky;top:8px;z-index:2;padding:4px 12px}
 @media (max-width:560px){ .timeline .card:not(.post) img{width:96px} }
 
+/* stock page */
+.tkchip{cursor:pointer;border-bottom:1px dotted var(--faint)}
+.tkchip:hover{color:var(--sonar)}
+dialog.stockdlg{width:min(1080px,calc(100vw - 24px))}
+.sthead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.sthead img{width:40px;height:40px;border-radius:8px;background:#fff;object-fit:contain}
+.big2{font-size:24px;font-weight:600}
+.stlinks{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.stchart{height:min(460px,55vh);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.stchart iframe{width:100%;height:100%;border:0;display:block}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.stabout{margin:0 0 12px;font-size:14px;line-height:1.55}
+.kv2{display:grid;gap:6px}
+.kv2>div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 10px;background:var(--surface-2);border-radius:6px}
+.kv2 span{color:var(--muted)}
+.kv2 b{text-align:right;overflow-wrap:anywhere}
+.stnews{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;max-height:420px;overflow-y:auto}
+.stnews a{color:var(--text);text-decoration:none}
+.stnews a:hover{color:var(--sonar)}
+@media (max-width:760px){ .stgrid{grid-template-columns:1fr} .stlinks{margin-left:0} }
+
 /* signals */
 .sig-top{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
 .sig-top>div{background:var(--surface);padding:14px 16px;min-width:0}
@@ -573,6 +594,10 @@ details.more form{margin-top:12px}
   </div>
 </dialog>
 
+<dialog class="acct stockdlg" id="stock" aria-labelledby="stock-title">
+  <div class="dhd"><h2 id="stock-title">Stock</h2><button class="iconbtn" id="stock-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div class="dbody" id="stock-body"></div>
+</dialog>
 <script>
 (() => {
 "use strict";
@@ -1318,7 +1343,7 @@ function postCard(x){
   return '<a class="card post'+(shown.size && !shown.has(x.u) ? " fresh" : "")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><div class="cbody">'+
     '<div class="cmeta">'+(safeImg(x.av) ? '<img class="av" src="'+esc(x.av)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')+'<span class="src">@'+esc(x.who)+'</span><span>Stocktwits</span><span class="ago" data-t="'+x.t+'">'+ago(x.t)+'</span>'+(sent ? '<span class="kind '+sent+'">'+esc(x.sent)+'</span>' : '')+'</div>'+
     '<p class="ptext">'+esc(x.h)+'</p>'+
-    ((x.syms || []).length ? '<div class="csyms">'+x.syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
+    ((x.syms || []).length ? '<div class="csyms">'+x.syms.map(s => '<span class="mono tkchip" data-stock="'+esc(s)+'" title="Open '+esc(s)+'">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
     '</div></a>';
 }
 function storyCard(x, big){
@@ -1328,7 +1353,7 @@ function storyCard(x, big){
     (img ? '<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')+
     '<div class="cbody"><div class="cmeta"><span class="src">'+esc(x.src || "")+'</span><span class="ago" data-t="'+x.t+'">'+ago(x.t)+'</span>'+(x.hot ? '<span class="tag">market-moving</span>' : '')+'</div>'+
     '<h3 class="ch">'+esc(x.h)+'</h3>'+(x.sum && (big || !img) ? '<p class="csum">'+esc(x.sum)+'</p>' : '')+
-    (syms.length ? '<div class="csyms">'+syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
+    (syms.length ? '<div class="csyms">'+syms.map(s => '<span class="mono tkchip" data-stock="'+esc(s)+'" title="Open '+esc(s)+'">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
     '</div></a>';
 }
 function renderBoard(){
@@ -1495,7 +1520,7 @@ function renderCat(){
     f.innerHTML = list.length ? list.map(x =>
       '<li class="'+(x.tone > 0 ? "up" : x.tone < 0 ? "down" : "flat")+'"><a class="rowlink" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><span class="stripe"></span><div>'+
       '<div class="line1"><span class="sym">'+esc(x.h)+'</span></div>'+
-      '<div class="line2">'+x.cats.map(c => '<span class="kind">'+esc(c)+'</span>').join("")+x.syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'<span>'+esc(x.src || "")+'</span></div></div>'+
+      '<div class="line2">'+x.cats.map(c => '<span class="kind">'+esc(c)+'</span>').join("")+x.syms.map(s => '<span class="mono tkchip" data-stock="'+esc(s)+'" title="Open '+esc(s)+'">'+esc(s)+tkMove(s)+'</span>').join("")+'<span>'+esc(x.src || "")+'</span></div></div>'+
       '<div><div class="ago" data-t="'+x.t+'">'+ago(x.t)+'</div></div></a></li>'
     ).join("") : '<li class="empty">'+(items.length ? "No "+esc(catType)+" headlines in the last 3 days." : "Loading headlines…")+'</li>';
     return;
@@ -1533,6 +1558,94 @@ $("cat-chips").addEventListener("click", e => {
   renderCat();
 });
 $("cat-add-key").onclick = () => { showTab("stocks"); $("key-inline").focus(); };
+
+// ---------- Stock page: clicking any ticker opens a chart, description, key numbers and its news ----------
+const LINKS = s => [
+  ["Robinhood", rh(s)],
+  ["Finviz", "https://finviz.com/quote.ashx?t="+encodeURIComponent(s)],
+  ["TradingView", "https://www.tradingview.com/symbols/"+encodeURIComponent(s)+"/"],
+  ["Yahoo Finance", "https://finance.yahoo.com/quote/"+encodeURIComponent(s)+"/"]
+];
+const fhOnce = async path => { const r = await fetch(FH+path+(path.includes("?") ? "&" : "?")+"token="+encodeURIComponent(S.key)); if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); };
+// Wikipedia's summary of the company: try the name as a page title, then its search.
+async function wikiAbout(name){
+  const base = name.replace(/\b(inc|corp|corporation|co|ltd|plc|holdings?|class [a-z]|the)\b\.?/gi, "").replace(/[,.]+$/, "").trim();
+  const sum = async t => { const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)); if (!r.ok) return null; const j = await r.json(); return j.type === "standard" && /compan|corporation|business|firm|bank|manufactur|retail|fund|trust|exchange-traded|ETF/i.test(j.extract || "") ? j : null; };
+  let j = await sum(base);
+  if (!j){
+    const s = await (await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch="+encodeURIComponent(base+" company"))).json();
+    const t = s.query && s.query.search[0] && s.query.search[0].title;
+    if (t) j = await sum(t);
+  }
+  return j;
+}
+function stockNews(s){
+  const re = new RegExp("(\\$|\\b)"+reEsc(s)+"\\b");
+  return newsItems(3000, [...ALL_CATS, "social"]).filter(x => x.tags.includes(s) || (x.syms || []).includes(s) || (s.length > 1 && re.test(x.h)))
+    .sort((a, b) => b.t - a.t).slice(0, 25);
+}
+function openStock(raw){
+  const s = String(raw || "").toUpperCase().replace(/[^A-Z0-9.\-]/g, "").slice(0, 10);
+  if (!s) return;
+  const d = $("stock"), dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const q = SD[s] && SD[s].quote, px = lastPx[s] || (q && q.c), dp = px && q && q.pc ? (px / q.pc - 1) * 100 : null;
+  const e = earnings().find(x => x.s === s && x.d >= nyDay());
+  const news = stockNews(s);
+  $("stock-title").innerHTML = '<span class="mono">'+esc(s)+'</span> <span class="muted" id="st-name">'+esc(NAMES[s] || "")+'</span>';
+  $("stock-body").innerHTML =
+    '<div class="sthead"><img id="st-logo" alt="" hidden><div class="stpx"><span class="mono big2" id="st-px">'+(px ? "$"+(+px).toFixed(2) : "—")+'</span> <b class="'+(dp == null ? "" : dp >= 0 ? "pos" : "neg")+'" id="st-dp">'+(dp == null ? "" : pct(dp, 2)+" today")+'</b></div>'+
+    '<div class="stlinks">'+LINKS(s).map(([l, u]) => '<a class="btn'+(l === "Robinhood" ? " primary" : "")+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>').join("")+'</div></div>'+
+    '<div class="stchart"><iframe title="'+esc(s)+' chart" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(s)+'&interval=D&theme='+(dark ? "dark" : "light")+'&style=1&locale=en&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&withdateranges=1"></iframe></div>'+
+    '<div class="stgrid"><section><h3>About</h3><p class="stabout" id="st-about">Loading…</p><div class="kv2" id="st-stats"></div></section>'+
+    '<section><h3>Latest on '+esc(s)+'</h3><ul class="stnews" id="st-news">'+(news.length ? news.map(x =>
+      '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+esc(x.cat === "social" ? "@"+x.who+": "+x.h : x.h)+'</a><span class="faint"> '+esc(x.cat === "social" ? (x.sent || "Stocktwits") : x.src || "")+' · '+ago(x.t)+'</span></li>').join("") : '<li class="muted">No recent stories in the feed yet.</li>')+'</ul></section></div>';
+  if (!d.open) d.showModal();
+  try { history.replaceState(null, "", "#stock="+s); } catch {}
+  const stats = [];
+  const putStats = () => { $("st-stats").innerHTML = stats.map(([k, v]) => '<div><span>'+esc(k)+'</span><b class="mono">'+esc(v)+'</b></div>').join(""); };
+  if (e) stats.push(["Next earnings", e.d+" ("+earnWhen(e)+(HOUR[e.h] ? ", "+HOUR[e.h] : "")+")"]);
+  const r = SD[s] && SD[s].rec;
+  if (r){ const tot = (r.strongBuy||0)+(r.buy||0)+(r.hold||0)+(r.sell||0)+(r.strongSell||0); if (tot) stats.push(["Analysts", Math.round(((r.strongBuy||0)+(r.buy||0))/tot*100)+"% buy of "+tot]); }
+  putStats();
+  (async () => {
+    let name = NAMES[s] || s;
+    if (S.key){
+      try {
+        const [p, m, qq] = await Promise.all([fhOnce("/stock/profile2?symbol="+encodeURIComponent(s)), fhOnce("/stock/metric?metric=all&symbol="+encodeURIComponent(s)).catch(() => ({})), q ? Promise.resolve(q) : fhOnce("/quote?symbol="+encodeURIComponent(s)).catch(() => null)]);
+        if (p && p.name){ name = p.name; $("st-name").textContent = p.name+(p.exchange ? " · "+p.exchange.replace(/ .*/, "") : ""); }
+        if (p && /^https:\/\//.test(p.logo || "")){ $("st-logo").src = p.logo; $("st-logo").hidden = false; }
+        if (qq && qq.c && !px){ $("st-px").textContent = "$"+qq.c.toFixed(2); if (qq.pc){ const v = (qq.c / qq.pc - 1) * 100; $("st-dp").textContent = pct(v, 2)+" today"; $("st-dp").className = v >= 0 ? "pos" : "neg"; } }
+        const mt = (m && m.metric) || {};
+        if (p && p.finnhubIndustry) stats.unshift(["Industry", p.finnhubIndustry]);
+        if (p && p.marketCapitalization) stats.push(["Market cap", usd(p.marketCapitalization * 1e6)]);
+        if (mt["52WeekLow"] && mt["52WeekHigh"]) stats.push(["52-week range", "$"+mt["52WeekLow"].toFixed(2)+" – $"+mt["52WeekHigh"].toFixed(2)]);
+        if (mt.peTTM) stats.push(["P/E (TTM)", mt.peTTM.toFixed(1)]);
+        if (mt.beta) stats.push(["Beta", mt.beta.toFixed(2)]);
+        if (mt["10DayAverageTradingVolume"]) stats.push(["Avg volume (10d)", num(mt["10DayAverageTradingVolume"] * 1e6)]);
+        if (mt.dividendYieldIndicatedAnnual) stats.push(["Dividend yield", mt.dividendYieldIndicatedAnnual.toFixed(2)+"%"]);
+        if (p && /^https?:\/\//.test(p.weburl || "")) stats.push(["Website", p.weburl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]);
+        putStats();
+      } catch {}
+    }
+    try {
+      const w = await wikiAbout(name);
+      $("st-about").innerHTML = w ? esc(w.extract)+' <a class="faint" href="'+esc(w.content_urls.desktop.page)+'" target="_blank" rel="noopener">Wikipedia ↗</a>' : "No description found. Use the links above for the company profile.";
+    } catch { $("st-about").textContent = "Couldn't load a description right now."; }
+  })();
+}
+// Every Robinhood ticker link on the site opens the stock page instead; the page links out to Robinhood.
+document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-stock]"); // a ticker inside a story card: open the stock, not the article
+  if (chip){ e.preventDefault(); openStock(chip.dataset.stock); return; }
+  const a = e.target.closest('a[href^="https://robinhood.com/us/en/stocks/"]');
+  if (!a || a.closest("#stock") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  openStock(decodeURIComponent(a.getAttribute("href").split("/stocks/")[1].replace(/\/$/, "")));
+});
+$("stock-close").onclick = () => $("stock").close();
+$("stock").addEventListener("close", () => { try { history.replaceState(null, "", "#"+tab); } catch {} });
+$("stock").addEventListener("click", e => { if (e.target === $("stock")) $("stock").close(); }); // click outside closes
+if (/^#stock=/.test(location.hash)) setTimeout(() => openStock(location.hash.slice(7)), 0);
 
 // ---------- settings ----------
 function fillSettings(){ $("stk-th").value = S.stkTh; $("watch").value = S.watch.join(", "); $("key").value = S.key; }
