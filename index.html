@@ -1239,12 +1239,13 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Finnhub's free news categories: market news, mergers, forex/macro and crypto, each from many outlets.
 const NEWS_CATS = ["general","merger","forex","crypto"];
 const ALL_CATS = [...NEWS_CATS, "earnings","options","commodities","press"];
+const STOCK_CATS = ALL_CATS.filter(c => c !== "crypto");
 // Headlines from ~30 outlet feeds, gathered every 10 minutes by .github/workflows/news.yml (no key needed).
 const WEB_NEWS = "https://raw.githubusercontent.com/Parreat/whale-sonar/news-data/news.json";
 let webNews = [], webAt = 0;
 async function refreshWeb(){
   try {
-    const j = await (await fetch(WEB_NEWS, {cache:"no-cache"})).json();
+    const j = await (await fetch(WEB_NEWS+"?t="+Math.floor(Date.now() / 60e3))).json();
     if (Array.isArray(j.items)){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon(); }
   } catch {}
 }
@@ -1287,9 +1288,9 @@ function newsItems(max = 80, cats = ["general"]){
 }
 // The front page: market board, sections by market, filters by outlet, stories as cards with photos.
 const SECTIONS = {
-  live:{label:"Live", cats:[...ALL_CATS, "social"], newest:true, timeline:true},
-  top:{label:"Top stories", cats:ALL_CATS, newest:false},
-  latest:{label:"Latest", cats:ALL_CATS, newest:true},
+  live:{label:"Live", cats:[...STOCK_CATS, "social"], newest:true, timeline:true},
+  top:{label:"Top stories", cats:STOCK_CATS, newest:false},
+  latest:{label:"Latest", cats:STOCK_CATS, newest:true},
   watch:{label:"Your watchlist", cats:ALL_CATS, newest:true, mine:true},
   stocks:{label:"Stocks", cats:["general"], newest:false},
   earnings:{label:"Earnings & buybacks", cats:["earnings"], newest:true},
@@ -1339,7 +1340,7 @@ function renderNews(){
   if (S.key) renderBoard();
   if (shownSec !== newsSec){ shown.clear(); shownSec = newsSec; } // only flash stories that arrive while you watch
   const sec = SECTIONS[newsSec];
-  let list = newsItems(400, sec.cats);
+  let list = newsItems(3000, sec.cats);
   if (sec.mine) list = list.filter(x => x.tags.some(t => S.watch.includes(t)));
   if (sec.newest) list.sort((a, b) => b.t - a.t);
   const counts = {};
@@ -1369,7 +1370,7 @@ const renderNewsSoon = debounce(() => {
   // Reading further down: don't move the page, offer the new stories instead.
   if (scrollY > $("news-cards").offsetTop + 300){
     const sec = SECTIONS[newsSec];
-    pending = newsItems(400, sec.cats).filter(x => !shown.has(x.u)).length;
+    pending = newsItems(3000, sec.cats).filter(x => !shown.has(x.u)).length;
     $("news-new").textContent = "↑ "+pending+" new"; $("news-new").hidden = !pending;
     return;
   }
