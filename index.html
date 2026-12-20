@@ -410,7 +410,7 @@ details.more form{margin-top:12px}
     </div>
     <div class="chips" id="news-src" role="group" aria-label="Filter by outlet" hidden></div>
     <div class="cards" id="news-cards"></div>
-    <p class="fine">Headlines from about 30 outlet feeds (CNBC, MarketWatch, WSJ, the Financial Times, Seeking Alpha, Benzinga, Investing.com, Fortune, the Fed, the SEC, PR Newswire) plus Google News, which brings in Reuters, Bloomberg and hundreds more, gathered every 10 minutes. With a Finnhub key, Finnhub's market, deals, forex and crypto news and your watchlist's company news are added, checked every 5 minutes. Every story links to the original article. "Most market-moving" ranks by words like the Fed, inflation, earnings, mergers and upgrades, and by naming your watchlist stocks, fading over a few hours. Not financial advice.</p>
+    <p class="fine">Headlines from about 30 outlet feeds (CNBC, MarketWatch, WSJ, the Financial Times, Seeking Alpha, Benzinga, Investing.com, Fortune, the Fed, the SEC, PR Newswire) plus Google News, which brings in Reuters, Bloomberg and hundreds more, gathered about every minute. With a Finnhub key, Finnhub's market, deals, forex and crypto news and your watchlist's company news are added, checked every 5 minutes. Every story links to the original article. "Most market-moving" ranks by words like the Fed, inflation, earnings, mergers and upgrades, and by naming your watchlist stocks, fading over a few hours. Not financial advice.</p>
   </div>
 </section>
 
@@ -1243,11 +1243,16 @@ const STOCK_CATS = ALL_CATS.filter(c => c !== "crypto");
 // Headlines from ~30 outlet feeds, gathered every 10 minutes by .github/workflows/news.yml (no key needed).
 const WEB_NEWS = "https://raw.githubusercontent.com/Parreat/whale-sonar/news-data/news.json";
 let webNews = [], webAt = 0;
+// Live feed on Vercel (collected on demand, at most a minute old); the GitHub copy above is the fallback.
+const LIVE_NEWS = "https://whale-sonar-news.vercel.app/api/news";
 async function refreshWeb(){
-  try {
-    const j = await (await fetch(WEB_NEWS+"?t="+Math.floor(Date.now() / 60e3))).json();
-    if (Array.isArray(j.items)){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon(); }
-  } catch {}
+  for (const url of [LIVE_NEWS, WEB_NEWS+"?t="+Math.floor(Date.now() / 60e3)]){
+    try {
+      const j = await (await fetch(url)).json();
+      if (Array.isArray(j.items) && j.items.length && (j.at || 0) >= webAt){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon(); }
+      return;
+    } catch {}
+  }
 }
 function refreshNews(){
   if (!S.key || keyBad || !isLeader) return;
@@ -1578,7 +1583,7 @@ loadBlocks(); loadStockCache();
 showTab(tab);
 renderStocks(); renderSignals();
 if (isLeader) startLeader(); else followerSync();
-refreshWeb(); setInterval(refreshWeb, 60e3); // the collector publishes about every 5 minutes
+refreshWeb(); setInterval(refreshWeb, 30e3);
 setInterval(() => { if (isLeader){ refreshStocks(); refreshNews(); refreshEarnings(); } }, 20e3);
 setInterval(() => { renderSignals(); if (tab === "cat") renderCat(); }, 30e3);
 setInterval(() => {
