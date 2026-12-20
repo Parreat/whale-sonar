@@ -10,7 +10,7 @@
     "start": "node --disable-warning=ExperimentalWarning server/server.js",
     "newsletter:preview": "node --disable-warning=ExperimentalWarning server/newsletter.js --preview",
     "newsletter:send": "node --disable-warning=ExperimentalWarning server/newsletter.js --send",
-    "test": "node --disable-warning=ExperimentalWarning --test server/*.test.js"
+    "test": "node --disable-warning=ExperimentalWarning --test server/*.test.js scripts/*.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",

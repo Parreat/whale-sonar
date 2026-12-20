@@ -129,6 +129,34 @@ h3{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input[type=text],input[type=password],input[type=number]{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-width:0;flex:1}
 
+/* front page */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.bcell{background:var(--surface);padding:8px 10px;display:grid;gap:2px;text-decoration:none;color:inherit;min-width:0}
+.bcell:hover{background:var(--surface-2)}
+.bl{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp{font-size:14px;font-weight:600}
+.bd{font-size:12px;min-height:1.2em}
+.bcell.up .bd{color:var(--buy)}
+.bcell.down .bd{color:var(--sell)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;padding:16px}
+.card{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;min-width:0}
+.card:hover{border-color:var(--sonar)}
+.card:hover .ch{color:var(--sonar)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--surface);display:block}
+.cbody{padding:12px 14px 14px;display:grid;gap:6px;align-content:start}
+.cmeta{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.cmeta .src{font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.04em}
+.cmeta .ago{text-align:left}
+.ch{font:600 15px/1.35 var(--body);margin:0;text-transform:none;letter-spacing:0;color:var(--text);text-wrap:pretty}
+.csum{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.csyms{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+.card.lead-story{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.card.lead-story img{height:100%;aspect-ratio:auto;min-height:240px}
+.card.lead-story .cbody{padding:20px 22px;align-content:center}
+.card.lead-story .ch{font-size:24px;line-height:1.25}
+.card.lead-story.noimg{grid-template-columns:1fr}
+@media (max-width:700px){ .card.lead-story{grid-template-columns:1fr} .card.lead-story img{min-height:0;aspect-ratio:16/9} .card.lead-story .ch{font-size:19px} .cards{padding:12px;gap:12px} }
+
 /* signals */
 .sig-top{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
 .sig-top>div{background:var(--surface);padding:14px 16px;min-width:0}
@@ -298,14 +326,14 @@ details.more form{margin-top:12px}
 </header>
 
 <nav class="maintabs" id="maintabs" role="tablist" aria-label="Sections">
-  <button class="mtab" role="tab" type="button" id="mt-cat" data-tab="cat" aria-controls="p-cat" aria-selected="true">Catalysts <span class="badge" id="b-cat"></span></button>
+  <button class="mtab" role="tab" type="button" id="mt-news" data-tab="news" aria-controls="p-news" aria-selected="true">Front page</button>
+  <button class="mtab" role="tab" type="button" id="mt-cat" data-tab="cat" aria-controls="p-cat" aria-selected="false">Catalysts <span class="badge" id="b-cat"></span></button>
   <button class="mtab" role="tab" type="button" id="mt-stocks" data-tab="stocks" aria-controls="p-stocks" aria-selected="false">Stock whales <span class="badge" id="b-stocks"></span></button>
   <button class="mtab" role="tab" type="button" id="mt-signals" data-tab="signals" aria-controls="p-signals" aria-selected="false">Stock signals <span class="badge" id="b-signals"></span></button>
-  <button class="mtab" role="tab" type="button" id="mt-news" data-tab="news" aria-controls="p-news" aria-selected="false">News</button>
   <button class="mtab" role="tab" type="button" id="mt-ask" data-tab="ask" aria-controls="p-ask" aria-selected="false" hidden>Ask <span class="badge">AI</span></button>
 </nav>
 
-<section class="tabpanel" id="p-cat" role="tabpanel" aria-labelledby="mt-cat">
+<section class="tabpanel" id="p-cat" role="tabpanel" aria-labelledby="mt-cat" hidden>
   <div class="panel">
     <div class="panel-head">
       <div class="subtabs" id="cat-views" role="tablist" aria-label="Catalyst views">
@@ -354,20 +382,22 @@ details.more form{margin-top:12px}
   </div>
 </section>
 
-<section class="tabpanel" id="p-news" role="tabpanel" aria-labelledby="mt-news" hidden>
+<section class="tabpanel" id="p-news" role="tabpanel" aria-labelledby="mt-news">
+  <div class="board" id="board" hidden></div>
   <div class="panel">
     <div class="panel-head">
       <div class="subtabs" id="news-views" role="tablist" aria-label="News views">
-        <button class="subtab" type="button" role="tab" data-view="stocks">Market news</button>
+
       </div>
       <span class="meta" id="news-meta"></span>
     </div>
     <div class="setup" id="news-setup" hidden>
-      <strong>News uses the same free Finnhub key as the stock feed</strong>
+      <strong>Loading headlines. Add a free Finnhub key for the market board, watchlist news and live prices.</strong>
       <div><button class="btn primary" id="news-add-key" type="button">Add Finnhub key</button></div>
     </div>
-    <ul class="feed" id="news-feed"></ul>
-    <p class="fine">Headlines from Finnhub's market news plus news on your watchlist stocks, checked every 5 minutes. Stories rank higher for market-moving words (the Fed, inflation, earnings, the SEC, mergers, upgrades…) and for naming your watchlist stocks, and fade over a few hours. Not financial advice.</p>
+    <div class="chips" id="news-src" role="group" aria-label="Filter by outlet" hidden></div>
+    <div class="cards" id="news-cards"></div>
+    <p class="fine">Headlines from about 30 outlet feeds (CNBC, MarketWatch, WSJ, the Financial Times, Seeking Alpha, Benzinga, Investing.com, Fortune, the Fed, the SEC, PR Newswire) plus Google News, which brings in Reuters, Bloomberg and hundreds more, gathered every 10 minutes. With a Finnhub key, Finnhub's market, deals, forex and crypto news and your watchlist's company news are added, checked every 5 minutes. Every story links to the original article. "Most market-moving" ranks by words like the Fed, inflation, earnings, mergers and upgrades, and by naming your watchlist stocks, fading over a few hours. Not financial advice.</p>
   </div>
 </section>
 
@@ -833,7 +863,7 @@ const S = {
   watch: watch0.slice(0, 50),
   key: store.get("key", "")
 };
-let catView = store.get("catView", "breakout"), catType = store.get("catType", "all"), stkView = store.get("stkView", "movers"), newsView = "stocks";
+let catView = store.get("catView", "breakout"), catType = store.get("catType", "all"), stkView = store.get("stkView", "movers");
 if (!["breakout","news","earnings"].includes(catView)) catView = "breakout";
 if (!["movers","latest","biggest","insider"].includes(stkView)) stkView = "movers";
 const SD = {}; // per-ticker Finnhub data
@@ -845,11 +875,11 @@ const renderStocksSoon = debounce(renderStocks, 500);
 const renderSignalsSoon = debounce(renderSignals, 600);
 
 // ---------- tabs ----------
-const TABS = ["cat","stocks","signals","news","ask"];
-let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tab", "cat");
-if (!TABS.includes(tab)) tab = "cat";
+const TABS = ["news","cat","stocks","signals","ask"];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("tab", "news");
+if (!TABS.includes(tab)) tab = "news";
 function showTab(t){
-  if (t === "ask" && $("mt-ask").hidden) t = "cat"; // Ask appears only when the server has it turned on
+  if (t === "ask" && $("mt-ask").hidden) t = "news"; // Ask appears only when the server has it turned on
   tab = t; store.set("tab", t);
   for (const b of document.querySelectorAll(".mtab")){ const on = b.dataset.tab === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
   for (const id of TABS) $("p-"+id).hidden = id !== t;
@@ -1027,15 +1057,15 @@ async function fPump(){
   }
   setTimeout(() => { fBusy = false; fPump(); }, 1100);
 }
-// Finnhub's free plan allows 60 calls a minute; requests go 1.1s apart, so ~44 quotes a minute leaves room for the rest.
-const TTL = {quote:60e3, rec:12*3600e3, news:20*60e3, ins:6*3600e3, prof:14*864e5};
+// Finnhub's free plan allows 60 calls a minute; requests go 1.1s apart. About 70 quotes (watchlist, market board, tickers in the news) every 2 minutes leaves room for the rest.
+const TTL = {quote:120e3, rec:12*3600e3, news:20*60e3, ins:6*3600e3, prof:14*864e5};
 async function fetchKind(s, kind){
   const q = encodeURIComponent(s);
   if (kind === "quote"){ const r = await fh("/quote?symbol="+q); if (!r || !r.c) throw new Error("no quote"); return {c:r.c, pc:r.pc, h:r.h, l:r.l}; }
   if (kind === "rec"){ const r = await fh("/stock/recommendation?symbol="+q); return Array.isArray(r) && r[0] ? r[0] : null; }
   if (kind === "news"){
     const r = await fh("/company-news?symbol="+q+"&from="+isoDay(3)+"&to="+isoDay(0));
-    return (Array.isArray(r) ? r : []).sort((a, b) => b.datetime - a.datetime).slice(0, 25).map(x => ({h:x.headline, u:x.url, src:x.source, t:x.datetime}));
+    return (Array.isArray(r) ? r : []).sort((a, b) => b.datetime - a.datetime).slice(0, 25).map(x => ({h:x.headline, u:x.url, src:x.source, t:x.datetime, img:x.image || "", sum:(x.summary || "").slice(0, 240)}));
   }
   if (kind === "ins"){
     const r = await fh("/stock/insider-transactions?symbol="+q+"&from="+isoDay(30));
@@ -1049,7 +1079,7 @@ function refreshStocks(){
   if (!S.key || keyBad || !isLeader) return;
   const extra = catExtra();
   for (const kind of ["quote","rec","news","ins","prof"]){
-    for (const s of kind === "quote" ? [...S.watch, ...extra] : S.watch){
+    for (const s of kind === "quote" ? [...new Set([...S.watch, ...BOARD.map(b => b[0]), ...extra])] : S.watch){
       if (kind !== "quote" && ETFS.has(s)) continue;
       if (kind === "prof" && MARKET_OF[s]) continue;
       const d = sd(s);
@@ -1067,7 +1097,7 @@ function refreshStocks(){
   }
 }
 function loadStockCache(){
-  for (const s of [...S.watch, ...catExtra()]){
+  for (const s of [...S.watch, ...BOARD.map(b => b[0]), ...catExtra()]){
     const d = sd(s);
     for (const k of ["quote","rec","news","ins","prof"]){
       const c = store.get("fh:"+k+":"+s, null);
@@ -1193,19 +1223,31 @@ const IMPACT = [
   [/\b(surg\w+|soar\w*|plung\w+|crash\w*|tumbl\w+|skyrocket\w*|record high|all-time high)\b/i, 1]
 ];
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Finnhub's free news categories: market news, mergers, forex/macro and crypto, each from many outlets.
+const NEWS_CATS = ["general","merger","forex","crypto"];
+const ALL_CATS = [...NEWS_CATS, "earnings","options","commodities","press"];
+// Headlines from ~30 outlet feeds, gathered every 10 minutes by .github/workflows/news.yml (no key needed).
+const WEB_NEWS = "https://raw.githubusercontent.com/Parreat/whale-sonar/news-data/news.json";
+let webNews = [], webAt = 0;
+async function refreshWeb(){
+  try {
+    const j = await (await fetch(WEB_NEWS, {cache:"no-cache"})).json();
+    if (Array.isArray(j.items)){ webNews = j.items; webAt = j.at || Date.now(); renderNewsSoon(); renderCatSoon(); }
+  } catch {}
+}
 function refreshNews(){
   if (!S.key || keyBad || !isLeader) return;
-  for (const cat of ["general"]){
+  for (const cat of NEWS_CATS){
     const c = store.get("news:"+cat, null);
     if (c && Date.now() - c.at < 5*60e3) continue;
     store.set("news:"+cat, {at:Date.now(), v:(c && c.v) || []}); // claim the slot so a failure waits 5 minutes too
     fh("/news?category="+cat).then(r => {
-      store.set("news:"+cat, {at:Date.now(), v:(Array.isArray(r) ? r : []).slice(0, 100).map(x => ({h:x.headline, u:x.url, src:x.source, t:x.datetime * 1000, rel:x.related || "", sum:(x.summary || "").slice(0, 240)}))});
-      renderNews();
+      store.set("news:"+cat, {at:Date.now(), v:(Array.isArray(r) ? r : []).slice(0, 100).map(x => ({h:x.headline, u:x.url, src:x.source, t:x.datetime * 1000, rel:x.related || "", sum:(x.summary || "").slice(0, 240), img:x.image || "", cat}))});
+      renderNewsSoon(); renderCatSoon();
     }).catch(() => {});
   }
 }
-// Score = (1 + impact words + named stocks/coins) halved every 6 hours.
+// Score = (1 + impact words + named stocks) halved every 6 hours.
 function scoreNews(x, names){
   const text = x.h + " " + x.sum, tags = [];
   let w = 0;
@@ -1213,11 +1255,12 @@ function scoreNews(x, names){
   for (const [label, re, k] of names) if (re.test(x.h) || re.test(x.rel)){ w += k; tags.push(label); }
   return {...x, tags:[...new Set(tags)].slice(0, 4), score:(1 + w) * 0.5 ** (Math.max(0, Date.now() - x.t) / 216e5), hot:w >= 4};
 }
-function newsItems(max = 80){
-  const names = [];
-  const pool = [...((store.get("news:general", null) || {}).v || [])];
+function newsItems(max = 80, cats = ["general"]){
+  const names = [], pool = [];
+  for (const c of cats) pool.push(...((store.get("news:"+c, null) || {}).v || []).map(x => ({...x, cat:c})));
+  for (const x of webNews) if (cats.includes(x.cat)) pool.push({...x, rel:"", sum:x.sum || ""});
   for (const s of S.watch){
-    for (const n of (SD[s] && SD[s].news) || []) pool.push({h:n.h, u:n.u, src:n.src, t:n.t * 1000, rel:s, sum:""});
+    if (cats.includes("general")) for (const n of (SD[s] && SD[s].news) || []) pool.push({h:n.h, u:n.u, src:n.src, t:n.t * 1000, rel:s, sum:n.sum || "", img:n.img || "", cat:"company"});
     if (s.length > 1) names.push([s, new RegExp("\\b" + reEsc(s) + "\\b"), 3]); // one-letter tickers (F, V) match too much; their names still count
     const nm = NAMES[s]; if (nm && nm.length > 3 && nm !== "Strategy") names.push([s, new RegExp("\\b" + reEsc(nm) + "\\b", "i"), 3]);
   }
@@ -1229,20 +1272,78 @@ function newsItems(max = 80){
   }
   return out.sort((a, b) => b.score - a.score).slice(0, max);
 }
-function renderNews(){
-  const has = !!S.key;
-  for (const b of $("news-views").querySelectorAll("button")) b.setAttribute("aria-selected", "true");
-  $("news-setup").hidden = has; $("news-feed").hidden = !has;
-  if (!has){ $("news-meta").textContent = "needs a Finnhub key"; return; }
-  const list = newsItems(), c = store.get("news:general", null);
-  $("news-meta").textContent = "most important first" + (c && c.v.length ? " · checked " + ago(c.at) : "");
-  $("news-feed").innerHTML = list.length ? list.map(x =>
-    '<li class="'+(x.hot ? "hot" : "")+'"><a class="rowlink" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><span class="stripe"></span><div>'+
-    '<div class="line1"><span class="sym">'+esc(x.h)+'</span></div>'+
-    '<div class="line2"><span>'+esc(x.src || "")+'</span>'+x.tags.map(g => '<span class="tag">'+esc(g)+'</span>').join("")+'</div></div>'+
-    '<div><div class="ago" data-t="'+x.t+'">'+ago(x.t)+'</div></div></a></li>'
-  ).join("") : '<li class="empty">Loading headlines…</li>';
+// The front page: market board, sections by market, filters by outlet, stories as cards with photos.
+const SECTIONS = {
+  top:{label:"Top stories", cats:ALL_CATS, newest:false},
+  latest:{label:"Latest", cats:ALL_CATS, newest:true},
+  watch:{label:"Your watchlist", cats:ALL_CATS, newest:true, mine:true},
+  stocks:{label:"Stocks", cats:["general"], newest:false},
+  earnings:{label:"Earnings & buybacks", cats:["earnings"], newest:true},
+  deals:{label:"Mergers & deals", cats:["merger"], newest:true},
+  options:{label:"Options", cats:["options"], newest:true},
+  forex:{label:"Fed, rates & forex", cats:["forex"], newest:false},
+  commodities:{label:"Commodities", cats:["commodities"], newest:false},
+  crypto:{label:"Crypto", cats:["crypto"], newest:false},
+  press:{label:"Press releases & SEC", cats:["press"], newest:true}
+};
+const BOARD = [["SPY","S&P 500"],["QQQ","Nasdaq 100"],["DIA","Dow"],["IWM","Russell 2000"],["VIXY","Volatility"],["TLT","20Y Treasuries"],["UUP","US dollar"],["GLD","Gold"],["USO","Oil"],["BINANCE:BTCUSDT","Bitcoin"],
+  ["XLK","Tech"],["XLF","Financials"],["XLE","Energy"],["XLV","Health care"],["XLY","Consumer"],["XLI","Industrials"],["SMH","Semis"]];
+let newsSec = store.get("newsSec", "top"), newsSrc = "all";
+if (!SECTIONS[newsSec]) newsSec = "top";
+const safeImg = u => /^https:\/\//.test(u || "") ? u : "";
+function storyCard(x, big){
+  const img = safeImg(x.img), syms = x.tags.filter(t => S.watch.includes(t));
+  return '<a class="card'+(big ? " lead-story" : "")+(img ? "" : " noimg")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+
+    (img ? '<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')+
+    '<div class="cbody"><div class="cmeta"><span class="src">'+esc(x.src || "")+'</span><span class="ago" data-t="'+x.t+'">'+ago(x.t)+'</span>'+(x.hot ? '<span class="tag">market-moving</span>' : '')+'</div>'+
+    '<h3 class="ch">'+esc(x.h)+'</h3>'+(x.sum && (big || !img) ? '<p class="csum">'+esc(x.sum)+'</p>' : '')+
+    (syms.length ? '<div class="csyms">'+syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
+    '</div></a>';
 }
+function renderBoard(){
+  $("board").innerHTML = BOARD.map(([s, l]) => {
+    const q = SD[s] && SD[s].quote, px = lastPx[s] || (q && q.c), dp = px && q && q.pc ? (px / q.pc - 1) * 100 : null;
+    return '<a class="bcell '+(dp == null ? "" : dp >= 0 ? "up" : "down")+'" href="'+(s.includes(":") ? "https://www.tradingview.com/symbols/BTCUSD/" : rh(s))+'" target="_blank" rel="noopener" title="'+esc(s)+'"><span class="bl">'+esc(l)+'</span><span class="bp mono">'+(px ? (px >= 1000 ? Math.round(px).toLocaleString() : px.toFixed(2)) : "—")+'</span><span class="bd mono">'+(dp == null ? "" : pct(dp, 2))+'</span></a>';
+  }).join("");
+}
+function renderNews(){
+  const has = !!S.key || webNews.length > 0;
+  $("news-views").innerHTML = Object.entries(SECTIONS).map(([k, v]) => '<button class="subtab" type="button" role="tab" data-view="'+k+'" aria-selected="'+(k === newsSec)+'">'+esc(v.label)+'</button>').join("");
+  $("news-setup").hidden = has; $("news-cards").hidden = !has; $("board").hidden = !S.key;
+  if (!has){ $("news-meta").textContent = "loading headlines…"; $("news-src").hidden = true; return; }
+  if (S.key) renderBoard();
+  const sec = SECTIONS[newsSec];
+  let list = newsItems(400, sec.cats);
+  if (sec.mine) list = list.filter(x => x.tags.some(t => S.watch.includes(t)));
+  if (sec.newest) list.sort((a, b) => b.t - a.t);
+  const counts = {};
+  for (const x of list) if (x.src) counts[x.src] = (counts[x.src] || 0) + 1;
+  const srcs = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (newsSrc !== "all" && !counts[newsSrc]) newsSrc = "all";
+  $("news-src").hidden = srcs.length < 2;
+  $("news-src").innerHTML = '<button class="chipbtn" type="button" data-v="all" aria-pressed="'+(newsSrc === "all")+'">All outlets · '+list.length+'</button>'+
+    srcs.map(([s, n]) => '<button class="chipbtn" type="button" data-v="'+esc(s)+'" aria-pressed="'+(s === newsSrc)+'">'+esc(s)+' · '+n+'</button>').join("");
+  if (newsSrc !== "all") list = list.filter(x => x.src === newsSrc);
+  list = list.slice(0, 90);
+  const fresh = Math.max(webAt, ...sec.cats.map(c => (store.get("news:"+c, null) || {}).at || 0));
+  $("news-meta").textContent = srcs.length+" outlets · "+(sec.newest ? "newest first" : "most market-moving first")+(fresh ? " · checked "+ago(fresh) : "");
+  const lead = list.findIndex(x => safeImg(x.img));
+  const first = lead >= 0 ? list[lead] : list[0], rest = list.filter(x => x !== first);
+  const cards = $("news-cards");
+  cards.innerHTML = list.length ? storyCard(first, true)+rest.map(x => storyCard(x, false)).join("")
+    : '<p class="empty" style="padding:18px 16px;margin:0">'+(fresh ? "No stories here in the last 3 days." : "Loading headlines…")+'</p>';
+  // A photo that fails to load turns its card into a text card.
+  for (const im of cards.querySelectorAll("img")) im.addEventListener("error", () => { im.closest(".card").classList.add("noimg"); im.hidden = true; }, {once:true});
+}
+const renderNewsSoon = debounce(() => { if (tab === "news") renderNews(); }, 500);
+$("news-views").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]"); if (!b) return;
+  newsSec = b.dataset.view; newsSrc = "all"; store.set("newsSec", newsSec); renderNews();
+});
+$("news-src").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  newsSrc = b.dataset.v; renderNews();
+});
 $("news-add-key").onclick = () => { showTab("stocks"); $("key-inline").focus(); };
 
 // ---------- Catalysts: company events in the news, the earnings calendar, and a breakout screen ----------
@@ -1263,7 +1364,7 @@ const LISTED = /\((?:NASDAQ|NYSE(?: American)?|AMEX|NYSEARCA)\s*:\s*([A-Z][A-Z.]
 let earnScope = store.get("earnScope", "watch");
 function catItems(){
   const out = [];
-  for (const x of newsItems(300)){
+  for (const x of newsItems(300, ALL_CATS)){
     const text = x.h + " " + x.sum, cats = CATS.filter(c => c[1].test(text)).map(c => c[0]);
     if (!cats.length) continue;
     const syms = new Set(String(x.rel || "").split(",").map(t => t.trim()).filter(t => /^[A-Z][A-Z.]{0,5}$/.test(t)));
@@ -1436,6 +1537,7 @@ loadBlocks(); loadStockCache();
 showTab(tab);
 renderStocks(); renderSignals();
 if (isLeader) startLeader(); else followerSync();
+refreshWeb(); setInterval(refreshWeb, 3*60e3);
 setInterval(() => { if (isLeader){ refreshStocks(); refreshNews(); refreshEarnings(); } }, 20e3);
 setInterval(() => { renderSignals(); if (tab === "cat") renderCat(); }, 30e3);
 setInterval(() => {
