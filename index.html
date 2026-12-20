@@ -1593,7 +1593,7 @@ function openStock(raw){
   const news = stockNews(s);
   $("stock-title").innerHTML = '<span class="mono">'+esc(s)+'</span> <span class="muted" id="st-name">'+esc(NAMES[s] || "")+'</span>';
   $("stock-body").innerHTML =
-    '<div class="sthead"><img id="st-logo" alt="" hidden><div class="stpx"><span class="mono big2" id="st-px">'+(px ? "$"+(+px).toFixed(2) : "—")+'</span> <b class="'+(dp == null ? "" : dp >= 0 ? "pos" : "neg")+'" id="st-dp">'+(dp == null ? "" : pct(dp, 2)+" today")+'</b></div>'+
+    '<div class="sthead"><img id="st-logo" alt="" hidden><div class="stpx"><span class="mono big2" id="st-px">'+(px ? "$"+(+px).toFixed(2) : "")+'</span> <b class="'+(dp == null ? "" : dp >= 0 ? "pos" : "neg")+'" id="st-dp">'+(dp == null ? "" : pct(dp, 2)+" today")+'</b></div>'+
     '<div class="stlinks">'+LINKS(s).map(([l, u]) => '<a class="btn'+(l === "Robinhood" ? " primary" : "")+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>').join("")+'</div></div>'+
     '<div class="stchart"><iframe title="'+esc(s)+' chart" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(s)+'&interval=D&theme='+(dark ? "dark" : "light")+'&style=1&locale=en&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&withdateranges=1"></iframe></div>'+
     '<div class="stgrid"><section><h3>About</h3><p class="stabout" id="st-about">Loading…</p><div class="kv2" id="st-stats"></div></section>'+
@@ -1645,7 +1645,8 @@ document.addEventListener("click", e => {
 $("stock-close").onclick = () => $("stock").close();
 $("stock").addEventListener("close", () => { try { history.replaceState(null, "", "#"+tab); } catch {} });
 $("stock").addEventListener("click", e => { if (e.target === $("stock")) $("stock").close(); }); // click outside closes
-if (/^#stock=/.test(location.hash)) setTimeout(() => openStock(location.hash.slice(7)), 0);
+const startStock = /^#stock=/.test(location.hash) && location.hash.slice(7);
+if (startStock) setTimeout(() => openStock(startStock), 0);
 
 // ---------- settings ----------
 function fillSettings(){ $("stk-th").value = S.stkTh; $("watch").value = S.watch.join(", "); $("key").value = S.key; }
