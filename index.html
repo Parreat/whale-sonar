@@ -157,6 +157,19 @@ input[type=text],input[type=password],input[type=number]{background:var(--surfac
 .card.lead-story.noimg{grid-template-columns:1fr}
 @media (max-width:700px){ .card.lead-story{grid-template-columns:1fr} .card.lead-story img{min-height:0;aspect-ratio:16/9} .card.lead-story .ch{font-size:19px} .cards{padding:12px;gap:12px} }
 
+.timeline{grid-template-columns:minmax(0,720px);justify-content:center}
+.timeline .card:not(.post){flex-direction:row-reverse}
+.timeline .card:not(.post) img{width:132px;aspect-ratio:1;flex:none}
+.timeline .csum{-webkit-line-clamp:2}
+.card.post{background:var(--surface)}
+.av{width:20px;height:20px;border-radius:50%;align-self:center}
+.ptext{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmeta .kind.up{color:var(--buy);background:color-mix(in srgb,var(--buy) 14%,transparent)}
+.cmeta .kind.down{color:var(--sell);background:color-mix(in srgb,var(--sell) 14%,transparent)}
+.card.fresh{animation:flash 2.5s ease-out;border-color:var(--sonar)}
+.newpill{position:sticky;top:8px;z-index:2;padding:4px 12px}
+@media (max-width:560px){ .timeline .card:not(.post) img{width:96px} }
+
 /* signals */
 .sig-top{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
 .sig-top>div{background:var(--surface);padding:14px 16px;min-width:0}
@@ -389,7 +402,7 @@ details.more form{margin-top:12px}
       <div class="subtabs" id="news-views" role="tablist" aria-label="News views">
 
       </div>
-      <span class="meta" id="news-meta"></span>
+      <span class="meta" id="news-meta"></span><button class="btn primary newpill" id="news-new" type="button" hidden></button>
     </div>
     <div class="setup" id="news-setup" hidden>
       <strong>Loading headlines. Add a free Finnhub key for the market board, watchlist news and live prices.</strong>
@@ -1274,6 +1287,7 @@ function newsItems(max = 80, cats = ["general"]){
 }
 // The front page: market board, sections by market, filters by outlet, stories as cards with photos.
 const SECTIONS = {
+  live:{label:"Live", cats:[...ALL_CATS, "social"], newest:true, timeline:true},
   top:{label:"Top stories", cats:ALL_CATS, newest:false},
   latest:{label:"Latest", cats:ALL_CATS, newest:true},
   watch:{label:"Your watchlist", cats:ALL_CATS, newest:true, mine:true},
@@ -1284,16 +1298,27 @@ const SECTIONS = {
   forex:{label:"Fed, rates & forex", cats:["forex"], newest:false},
   commodities:{label:"Commodities", cats:["commodities"], newest:false},
   crypto:{label:"Crypto", cats:["crypto"], newest:false},
-  press:{label:"Press releases & SEC", cats:["press"], newest:true}
+  press:{label:"Press releases & SEC", cats:["press"], newest:true},
+  social:{label:"Trader chatter", cats:["social"], newest:true, timeline:true}
 };
 const BOARD = [["SPY","S&P 500"],["QQQ","Nasdaq 100"],["DIA","Dow"],["IWM","Russell 2000"],["VIXY","Volatility"],["TLT","20Y Treasuries"],["UUP","US dollar"],["GLD","Gold"],["USO","Oil"],["BINANCE:BTCUSDT","Bitcoin"],
   ["XLK","Tech"],["XLF","Financials"],["XLE","Energy"],["XLV","Health care"],["XLY","Consumer"],["XLI","Industrials"],["SMH","Semis"]];
-let newsSec = store.get("newsSec", "top"), newsSrc = "all";
-if (!SECTIONS[newsSec]) newsSec = "top";
+let newsSec = store.get("newsSec", "live"), newsSrc = "all", shown = new Set(), shownSec = "", pending = 0;
+if (!SECTIONS[newsSec]) newsSec = "live";
 const safeImg = u => /^https:\/\//.test(u || "") ? u : "";
+// A trader post from Stocktwits, shown like a social feed post.
+function postCard(x){
+  const sent = x.sent === "Bullish" ? "up" : x.sent === "Bearish" ? "down" : "";
+  return '<a class="card post'+(shown.size && !shown.has(x.u) ? " fresh" : "")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow"><div class="cbody">'+
+    '<div class="cmeta">'+(safeImg(x.av) ? '<img class="av" src="'+esc(x.av)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')+'<span class="src">@'+esc(x.who)+'</span><span>Stocktwits</span><span class="ago" data-t="'+x.t+'">'+ago(x.t)+'</span>'+(sent ? '<span class="kind '+sent+'">'+esc(x.sent)+'</span>' : '')+'</div>'+
+    '<p class="ptext">'+esc(x.h)+'</p>'+
+    ((x.syms || []).length ? '<div class="csyms">'+x.syms.map(s => '<span class="mono">'+esc(s)+tkMove(s)+'</span>').join("")+'</div>' : '')+
+    '</div></a>';
+}
 function storyCard(x, big){
+  if (x.cat === "social") return postCard(x);
   const img = safeImg(x.img), syms = x.tags.filter(t => S.watch.includes(t));
-  return '<a class="card'+(big ? " lead-story" : "")+(img ? "" : " noimg")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+
+  return '<a class="card'+(big ? " lead-story" : "")+(img ? "" : " noimg")+(shown.size && !shown.has(x.u) ? " fresh" : "")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener nofollow">'+
     (img ? '<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')+
     '<div class="cbody"><div class="cmeta"><span class="src">'+esc(x.src || "")+'</span><span class="ago" data-t="'+x.t+'">'+ago(x.t)+'</span>'+(x.hot ? '<span class="tag">market-moving</span>' : '')+'</div>'+
     '<h3 class="ch">'+esc(x.h)+'</h3>'+(x.sum && (big || !img) ? '<p class="csum">'+esc(x.sum)+'</p>' : '')+
@@ -1312,6 +1337,7 @@ function renderNews(){
   $("news-setup").hidden = has; $("news-cards").hidden = !has; $("board").hidden = !S.key;
   if (!has){ $("news-meta").textContent = "loading headlines…"; $("news-src").hidden = true; return; }
   if (S.key) renderBoard();
+  if (shownSec !== newsSec){ shown.clear(); shownSec = newsSec; } // only flash stories that arrive while you watch
   const sec = SECTIONS[newsSec];
   let list = newsItems(400, sec.cats);
   if (sec.mine) list = list.filter(x => x.tags.some(t => S.watch.includes(t)));
@@ -1322,20 +1348,34 @@ function renderNews(){
   if (newsSrc !== "all" && !counts[newsSrc]) newsSrc = "all";
   $("news-src").hidden = srcs.length < 2;
   $("news-src").innerHTML = '<button class="chipbtn" type="button" data-v="all" aria-pressed="'+(newsSrc === "all")+'">All outlets · '+list.length+'</button>'+
-    srcs.map(([s, n]) => '<button class="chipbtn" type="button" data-v="'+esc(s)+'" aria-pressed="'+(s === newsSrc)+'">'+esc(s)+' · '+n+'</button>').join("");
+    srcs.filter(([s], i) => i < 12 || s === newsSrc).map(([s, n]) => '<button class="chipbtn" type="button" data-v="'+esc(s)+'" aria-pressed="'+(s === newsSrc)+'">'+esc(s)+' · '+n+'</button>').join("");
   if (newsSrc !== "all") list = list.filter(x => x.src === newsSrc);
   list = list.slice(0, 90);
   const fresh = Math.max(webAt, ...sec.cats.map(c => (store.get("news:"+c, null) || {}).at || 0));
   $("news-meta").textContent = srcs.length+" outlets · "+(sec.newest ? "newest first" : "most market-moving first")+(fresh ? " · checked "+ago(fresh) : "");
-  const lead = list.findIndex(x => safeImg(x.img));
+  const lead = sec.timeline ? -1 : list.slice(0, 5).findIndex(x => safeImg(x.img));
   const first = lead >= 0 ? list[lead] : list[0], rest = list.filter(x => x !== first);
   const cards = $("news-cards");
-  cards.innerHTML = list.length ? storyCard(first, true)+rest.map(x => storyCard(x, false)).join("")
+  cards.classList.toggle("timeline", !!sec.timeline);
+  pending = 0; $("news-new").hidden = true;
+  cards.innerHTML = list.length ? storyCard(first, !sec.timeline)+rest.map(x => storyCard(x, false)).join("")
     : '<p class="empty" style="padding:18px 16px;margin:0">'+(fresh ? "No stories here in the last 3 days." : "Loading headlines…")+'</p>';
   // A photo that fails to load turns its card into a text card.
+  for (const x of list) shown.add(x.u);
   for (const im of cards.querySelectorAll("img")) im.addEventListener("error", () => { im.closest(".card").classList.add("noimg"); im.hidden = true; }, {once:true});
 }
-const renderNewsSoon = debounce(() => { if (tab === "news") renderNews(); }, 500);
+const renderNewsSoon = debounce(() => {
+  if (tab !== "news") return;
+  // Reading further down: don't move the page, offer the new stories instead.
+  if (scrollY > $("news-cards").offsetTop + 300){
+    const sec = SECTIONS[newsSec];
+    pending = newsItems(400, sec.cats).filter(x => !shown.has(x.u)).length;
+    $("news-new").textContent = "↑ "+pending+" new"; $("news-new").hidden = !pending;
+    return;
+  }
+  renderNews();
+}, 500);
+$("news-new").onclick = () => { scrollTo({top:$("news-views").getBoundingClientRect().top + scrollY - 80, behavior:"smooth"}); renderNews(); };
 $("news-views").addEventListener("click", e => {
   const b = e.target.closest("button[data-view]"); if (!b) return;
   newsSec = b.dataset.view; newsSrc = "all"; store.set("newsSec", newsSec); renderNews();
@@ -1537,7 +1577,7 @@ loadBlocks(); loadStockCache();
 showTab(tab);
 renderStocks(); renderSignals();
 if (isLeader) startLeader(); else followerSync();
-refreshWeb(); setInterval(refreshWeb, 3*60e3);
+refreshWeb(); setInterval(refreshWeb, 60e3); // the collector publishes about every 5 minutes
 setInterval(() => { if (isLeader){ refreshStocks(); refreshNews(); refreshEarnings(); } }, 20e3);
 setInterval(() => { renderSignals(); if (tab === "cat") renderCat(); }, 30e3);
 setInterval(() => {
