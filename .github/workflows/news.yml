@@ -1,9 +1,9 @@
 name: Collect news
-# Every 10 minutes (GitHub may run it a few minutes late), gather headlines from public RSS feeds and
+# Every 5 minutes, GitHub's shortest schedule (runs can start a few minutes late), gather headlines from public RSS feeds and
 # publish them as news.json on the news-data branch. The site reads it from raw.githubusercontent.com.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
