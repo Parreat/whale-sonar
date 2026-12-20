@@ -1,0 +1,29 @@
+name: Collect news
+# Every 10 minutes (GitHub may run it a few minutes late), gather headlines from public RSS feeds and
+# publish them as news.json on the news-data branch. The site reads it from raw.githubusercontent.com.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: news
+  cancel-in-progress: true
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/collect-news.mjs
+      - name: Publish to the news-data branch (one commit, replaced each run)
+        run: |
+          cd out
+          git init -q -b news-data
+          git add news.json
+          git -c user.name=news-bot -c user.email=news-bot@users.noreply.github.com commit -qm "News $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" news-data
